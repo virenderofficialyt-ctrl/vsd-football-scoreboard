@@ -1,520 +1,468 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=1920, initial-scale=1.0" />
-  <title>VSD ENTERTAINMENTS – Broadcast Overlay</title>
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 1920px;
-      height: 1080px;
-      overflow: hidden;
-      background: transparent !important;
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-      user-select: none;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, initial-scale=1.0">
+<title>VSD ENTERTAINMENTS - Broadcast Overlay</title>
 
-    #stage {
-      position: relative;
-      width: 1920px;
-      height: 1080px;
-      background: transparent;
-    }
+<style>
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;width:1920px;height:1080px;
+  overflow:hidden;background:transparent!important;
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  color:#fff;user-select:none;
+}
+#stage{position:relative;width:1920px;height:1080px;background:transparent}
+.layer{
+  position:absolute;display:none;box-sizing:border-box;
+  transition:opacity .2s ease;
+}
+.layer.is-visible{display:flex}
 
-    .layer {
-      position: absolute;
-      display: none;
-      box-sizing: border-box;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
+.layer-watermark{
+  inset:0;align-items:center;overflow:hidden;
+  pointer-events:none;z-index:5;
+}
+.watermark-track{
+  display:flex;gap:140px;white-space:nowrap;
+  font-size:64px;font-weight:900;letter-spacing:.22em;
+  animation:watermark-rtl 26s linear infinite;
+}
+@keyframes watermark-rtl{
+  from{transform:translateX(100vw)}
+  to{transform:translateX(-150%)}
+}
 
-    .layer.is-visible {
-      display: flex;
-    }
+.layer-cornerLogo{
+  top:32px;right:40px;padding:10px 16px;
+  border-radius:10px;align-items:center;gap:10px;z-index:20;
+  font-weight:800;font-size:17px;
+}
+.layer-cornerLogo img{height:44px;width:auto;object-fit:contain}
 
-    .layer-watermark {
-      inset: 0;
-      align-items: center;
-      overflow: hidden;
-      pointer-events: none;
-      z-index: 5;
-    }
+.layer-scoreboard{
+  top:36px;left:48px;flex-direction:column;gap:6px;z-index:30;
+}
+.fifa-bar{
+  display:flex;align-items:stretch;border-radius:8px;overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
+}
+.live-badge{
+  display:inline-flex;align-items:center;gap:8px;padding:0 14px;
+  font-size:14px;font-weight:900;letter-spacing:.08em;
+  background:#b91c1c;color:#fff;white-space:nowrap;
+}
+.live-dot{
+  width:9px;height:9px;border-radius:50%;background:#ff3b30;
+  animation:blink-live 1s infinite;
+}
+@keyframes blink-live{0%,100%{opacity:1}50%{opacity:.15}}
 
-    .watermark-track {
-      display: flex;
-      gap: 140px;
-      white-space: nowrap;
-      font-size: 64px;
-      font-weight: 800;
-      letter-spacing: 0.22em;
-      animation: watermark-rtl 26s linear infinite;
-    }
+.team-block{
+  display:flex;align-items:center;gap:10px;padding:10px 16px;
+  font-size:20px;font-weight:800;white-space:nowrap;
+}
+.jersey-chip{
+  width:12px;height:24px;min-width:12px;border-radius:3px;
+  border:1px solid rgba(255,255,255,.45);
+}
+.score-box{
+  display:flex;align-items:center;justify-content:center;
+  min-width:82px;padding:0 16px;font-size:25px;font-weight:900;
+  background:rgba(255,255,255,.12);white-space:nowrap;
+}
+.clock-box{
+  display:flex;align-items:center;gap:8px;padding:0 16px;
+  font-size:19px;font-weight:800;background:rgba(0,0,0,.35);
+  white-space:nowrap;
+}
+.brand-strip{
+  display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
+  padding:3px 10px;border-radius:6px;font-size:12px;font-weight:800;
+  letter-spacing:.12em;background:rgba(0,0,0,.65);color:#f8fafc;
+}
+.penalty-row{
+  display:flex;gap:16px;font-size:13px;font-weight:800;
+  padding:5px 10px;border-radius:6px;background:rgba(0,0,0,.75);
+}
+.pen-dots{display:inline-flex;gap:4px;margin-left:6px}
+.pen-dot{width:10px;height:10px;border-radius:50%;background:#475569}
+.pen-dot.goal{background:#22c55e}
+.pen-dot.miss{background:#ef4444}
 
-    @keyframes watermark-rtl {
-      0%   { transform: translateX(100vw); }
-      100% { transform: translateX(-150%); }
-    }
+.layer-commentators{
+  top:36px;right:260px;align-items:center;gap:12px;
+  padding:10px 18px;border-radius:8px;font-size:16px;
+  font-weight:800;z-index:25;
+}
+.comm-box{display:flex;align-items:center;gap:8px}
+.comm-divider{opacity:.5}
 
-    .layer-corner-logo {
-      top: 32px;
-      right: 40px;
-      padding: 10px 16px;
-      border-radius: 10px;
-      align-items: center;
-      gap: 10px;
-      z-index: 20;
-    }
-
-    .layer-corner-logo img {
-      height: 44px;
-      width: auto;
-      object-fit: contain;
-    }
-
-    .layer-scoreboard {
-      top: 36px;
-      left: 48px;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 30;
-    }
-
-    .fifa-bar {
-      display: flex;
-      align-items: stretch;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 14px;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      background: #b91c1c;
-      color: #ffffff;
-    }
-
-    .live-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #ff3b30;
-      animation: blink-live 1s infinite;
-    }
-
-    @keyframes blink-live {
-      0%, 100% { opacity: 1; }
-      50%      { opacity: 0.15; }
-    }
-
-    .team-block {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 16px;
-      font-size: 20px;
-      font-weight: 700;
-    }
-
-    .jersey-chip {
-      width: 12px;
-      height: 24px;
-      border-radius: 3px;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-    }
-
-    .score-box {
-      display: flex;
-      align-items: center;
-      padding: 0 16px;
-      font-size: 24px;
-      font-weight: 900;
-      background: rgba(255, 255, 255, 0.12);
-    }
-
-    .clock-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 16px;
-      font-size: 18px;
-      font-weight: 700;
-      background: rgba(0, 0, 0, 0.35);
-    }
-
-    .brand-strip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      align-self: flex-start;
-      padding: 3px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      background: rgba(0, 0, 0, 0.65);
-      color: #f8fafc;
-    }
-
-    .penalty-row {
-      display: flex;
-      gap: 16px;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(0, 0, 0, 0.72);
-      color: #ffffff;
-    }
-
-    .pen-dots { display: inline-flex; gap: 4px; margin-left: 6px; }
-    .pen-dot { width: 10px; height: 10px; border-radius: 50%; background: #475569; }
-    .pen-dot.goal { background: #22c55e; }
-    .pen-dot.miss { background: #ef4444; }
-
-    .layer-commentators {
-      top: 36px;
-      right: 260px;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 700;
-      z-index: 25;
-    }
-
-    .comm-box { display: flex; align-items: center; gap: 8px; }
-    .comm-divider { opacity: 0.5; }
-
-    .layer-event-banner {
-      top: 165px;
-      left: 48px;
-      padding: 14px 24px;
-      border-radius: 8px;
-      font-size: 24px;
-      font-weight: 800;
-      z-index: 40;
-    }
-
-    .layer-lineup-stats {
-      top: 240px;
-      left: 48px;
-      max-width: 720px;
-      flex-direction: column;
-      gap: 8px;
-      padding: 18px 22px;
-      border-radius: 10px;
-      font-size: 16px;
-      z-index: 35;
-    }
-
-    .layer-sponsor-ad {
-      bottom: 130px;
-      right: 48px;
-      padding: 14px 20px;
-      border-radius: 10px;
-      align-items: center;
-      gap: 14px;
-      font-size: 18px;
-      font-weight: 700;
-      z-index: 28;
-    }
-
-    .layer-sponsor-ad img { max-height: 64px; border-radius: 6px; }
-
-    .layer-lower-third {
-      bottom: 130px;
-      left: 48px;
-      padding: 14px 26px;
-      border-radius: 8px;
-      font-size: 22px;
-      font-weight: 800;
-      z-index: 28;
-    }
-
-    .layer-next-match {
-      top: 115px;
-      right: 48px;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 700;
-      z-index: 26;
-    }
-
-    .layer-ticker {
-      bottom: 36px;
-      left: 48px;
-      right: 48px;
-      height: 54px;
-      align-items: center;
-      overflow: hidden;
-      border-radius: 8px;
-      z-index: 32;
-    }
-
-    .ticker-track {
-      white-space: nowrap;
-      font-size: 19px;
-      font-weight: 700;
-      padding-left: 100%;
-      animation: ticker-rtl 22s linear infinite;
-    }
-
-    @keyframes ticker-rtl {
-      0%   { transform: translateX(0); }
-      100% { transform: translateX(-200%); }
-    }
-  </style>
+.layer-eventBanner{
+  top:165px;left:48px;padding:14px 24px;border-radius:8px;
+  font-size:24px;font-weight:900;z-index:40;
+}
+.layer-lineupStats{
+  top:240px;left:48px;max-width:850px;
+  flex-direction:column;gap:8px;padding:18px 22px;
+  border-radius:10px;font-size:16px;z-index:35;
+}
+.layer-sponsorAd{
+  bottom:130px;right:48px;padding:14px 20px;
+  border-radius:10px;align-items:center;gap:14px;
+  font-size:18px;font-weight:800;z-index:28;
+}
+.layer-sponsorAd img{max-height:64px;max-width:220px;border-radius:6px}
+.layer-lowerThird{
+  bottom:130px;left:48px;padding:14px 26px;
+  border-radius:8px;font-size:22px;font-weight:900;z-index:28;
+}
+.layer-nextMatch{
+  top:115px;right:48px;padding:10px 18px;
+  border-radius:8px;font-size:16px;font-weight:800;z-index:26;
+}
+.layer-ticker{
+  bottom:36px;left:48px;right:48px;height:54px;
+  align-items:center;overflow:hidden;border-radius:8px;z-index:32;
+}
+.ticker-track{
+  white-space:nowrap;font-size:19px;font-weight:800;
+  padding-left:100%;animation:ticker-rtl 22s linear infinite;
+}
+@keyframes ticker-rtl{
+  from{transform:translateX(0)}
+  to{transform:translateX(-200%)}
+}
+</style>
 </head>
+
 <body>
-  <div id="stage">
-    <div id="layer-watermark" class="layer layer-watermark">
-      <div class="watermark-track">
-        <span>VSD ENTERTAINMENTS</span>
-        <span>VSD ENTERTAINMENTS</span>
-        <span>VSD ENTERTAINMENTS</span>
-        <span>VSD ENTERTAINMENTS</span>
-      </div>
-    </div>
+<div id="stage">
 
-    <div id="layer-cornerLogo" class="layer layer-corner-logo"></div>
-    <div id="layer-scoreboard" class="layer layer-scoreboard"></div>
-
-    <div id="layer-commentators" class="layer layer-commentators">
-      <div class="comm-box">🎙 <span id="comm1-text">Commentator 1</span></div>
-      <div class="comm-divider">|</div>
-      <div class="comm-box">🎙 <span id="comm2-text">Commentator 2</span></div>
-    </div>
-
-    <div id="layer-eventBanner" class="layer layer-event-banner"></div>
-    <div id="layer-lineupStats" class="layer layer-lineup-stats"></div>
-    <div id="layer-sponsorAd" class="layer layer-sponsor-ad"></div>
-    <div id="layer-lowerThird" class="layer layer-lower-third"></div>
-    <div id="layer-nextMatch" class="layer layer-next-match"></div>
-
-    <div id="layer-ticker" class="layer layer-ticker">
-      <div id="ticker-track" class="ticker-track"></div>
+  <div id="layer-watermark" class="layer layer-watermark">
+    <div class="watermark-track" id="watermark-track">
+      <span>VSD ENTERTAINMENTS</span>
+      <span>VSD ENTERTAINMENTS</span>
+      <span>VSD ENTERTAINMENTS</span>
+      <span>VSD ENTERTAINMENTS</span>
     </div>
   </div>
 
-  <script type="module">
-    import { ref, onValue } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
-    import { getBroadcastDatabase, BROADCAST_ROOT_PATH } from "./firebase-configure.js";
+  <div id="layer-cornerLogo" class="layer layer-cornerLogo"></div>
+  <div id="layer-scoreboard" class="layer layer-scoreboard"></div>
 
-    const CACHE_KEY = "vsd_broadcast_cache_v1";
-    const GRAPHIC_IDS = [
-      "scoreboard", "commentators", "watermark", "cornerLogo",
-      "eventBanner", "lineupStats", "sponsorAd", "lowerThird",
-      "ticker", "nextMatch"
-    ];
+  <div id="layer-commentators" class="layer layer-commentators">
+    <div class="comm-box">🎙 <span id="comm1-text">Commentator 1</span></div>
+    <div class="comm-divider">|</div>
+    <div class="comm-box">🎙 <span id="comm2-text">Commentator 2</span></div>
+  </div>
 
-    let latestState = null;
+  <div id="layer-eventBanner" class="layer layer-eventBanner"></div>
+  <div id="layer-lineupStats" class="layer layer-lineupStats"></div>
+  <div id="layer-sponsorAd" class="layer layer-sponsorAd"></div>
+  <div id="layer-lowerThird" class="layer layer-lowerThird"></div>
+  <div id="layer-nextMatch" class="layer layer-nextMatch"></div>
 
-    const clamp = (v, min, max, fb) =>
-      Number.isNaN(Number(v)) ? fb : Math.min(max, Math.max(min, Number(v)));
+  <div id="layer-ticker" class="layer layer-ticker">
+    <div id="ticker-track" class="ticker-track"></div>
+  </div>
 
-    const sanitize = (v, n = 140) =>
-      String(v ?? "").replace(/[<>]/g, "").slice(0, n);
+</div>
 
-    function formatClock(sec) {
-      const s = Math.max(0, Number(sec) || 0);
-      const mm = String(Math.floor(s / 60)).padStart(2, "0");
-      const ss = String(s % 60).padStart(2, "0");
-      return `${mm}:${ss}`;
+<script type="module">
+import {
+  ref,onValue
+} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
+
+import {
+  getBroadcastDatabase,BROADCAST_ROOT_PATH
+} from "./firebase-configure.js";
+
+const CACHE_KEY="vsd_broadcast_cache_v1";
+
+const GRAPHIC_IDS=[
+  "scoreboard","commentators","watermark","cornerLogo",
+  "eventBanner","lineupStats","sponsorAd","lowerThird",
+  "ticker","nextMatch"
+];
+
+let latestState=null;
+
+const $=id=>document.getElementById(id);
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+function clean(value,max=140){
+  return escapeHTML(value).slice(0,max);
+}
+
+function safeColor(value,fallback="#ffffff"){
+  return /^#[0-9a-fA-F]{6}$/.test(String(value||""))?value:fallback;
+}
+
+function clamp(value,min,max,fallback){
+  const n=Number(value);
+  return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;
+}
+
+function safeImage(value){
+  return typeof value==="string" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(value)
+    ? value : "";
+}
+
+function formatClock(seconds){
+  const s=Math.max(0,Math.floor(Number(seconds)||0));
+  return String(Math.floor(s/60)).padStart(2,"0")+":"+
+         String(s%60).padStart(2,"0");
+}
+
+/* Clock uses the same start timestamp as control.html.
+   No Firebase writes are needed for each second. */
+function getClockSeconds(state){
+  let seconds=Number(state?.clockSeconds)||0;
+
+  if(state?.clockRunning && Number(state?.clockStartedAt)>0){
+    seconds+=Math.max(0,Math.floor((Date.now()-state.clockStartedAt)/1000));
+  }
+  return seconds;
+}
+
+function readCache(){
+  try{
+    return JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
+  }catch{
+    return null;
+  }
+}
+
+function renderPenDots(list=[]){
+  if(!Array.isArray(list))return "";
+  return list.map(value=>{
+    const cls=value==="goal"?"goal":value==="miss"?"miss":"";
+    return `<span class="pen-dot ${cls}"></span>`;
+  }).join("");
+}
+
+function renderScoreboard(gameId,ms,branding){
+  const el=$("layer-scoreboard");
+  const brand=branding||{};
+
+  const brandHTML=brand.showBrandOnScoreboard
+    ? `<div class="brand-strip">${brand.showYoutubeIcon?"▶ ":""}${clean(brand.brandName||"VSD ENTERTAINMENTS",40)}</div>`
+    : "";
+
+  let bar="";
+
+  if(gameId==="football"){
+    const a=ms.teamA||{};
+    const b=ms.teamB||{};
+    const added=Number(ms.addedTime)>0?` +${Number(ms.addedTime)}'`:"";
+    const clock=formatClock(getClockSeconds(ms));
+
+    const penalties=ms.penaltyActive?`
+      <div class="penalty-row">
+        <span>PEN ${clean(a.short||a.name,8)}
+          <span class="pen-dots">${renderPenDots(a.penalties)}</span>
+        </span>
+        <span>${clean(b.short||b.name,8)}
+          <span class="pen-dots">${renderPenDots(b.penalties)}</span>
+        </span>
+      </div>`:"";
+
+    bar=`
+      <div class="fifa-bar">
+        ${ms.live?'<div class="live-badge"><span class="live-dot"></span>LIVE</div>':""}
+        <div class="team-block">
+          <span class="jersey-chip" style="background:${safeColor(a.jerseyColor,"#e11d48")}"></span>
+          ${clean(a.name||"HOME FC",20)}
+        </div>
+        <div class="score-box">${Number(a.score)||0} - ${Number(b.score)||0}</div>
+        <div class="team-block">
+          ${clean(b.name||"AWAY FC",20)}
+          <span class="jersey-chip" style="background:${safeColor(b.jerseyColor,"#2563eb")}"></span>
+        </div>
+        <div class="clock-box">${clean(ms.period||"First Half",16)} ${clock}${added}</div>
+      </div>
+      ${penalties}`;
+  }
+
+  else if(gameId==="cricket"){
+    bar=`
+      <div class="fifa-bar">
+        <div class="live-badge"><span class="live-dot"></span>${clean(ms.innings||"INNINGS",16)}</div>
+        <div class="team-block">${clean(ms.battingTeam||"TEAM",20)}</div>
+        <div class="score-box">${Number(ms.runs)||0}/${Number(ms.wickets)||0} (${clean(ms.overs||"0.0",8)})</div>
+        <div class="clock-box">Extras ${Number(ms.extras)||0}</div>
+      </div>
+      <div class="penalty-row">
+        <span>${clean(ms.striker,28)} • ${clean(ms.nonStriker,28)}</span>
+        <span>Bowl: ${clean(ms.bowler,24)}</span>
+      </div>`;
+  }
+
+  else if(gameId==="custom"){
+    bar=`
+      <div class="fifa-bar">
+        <div class="live-badge">${clean(ms.extraFieldLabel||"STATUS",12)}: ${clean(ms.extraFieldValue||"LIVE",12)}</div>
+        <div class="team-block" style="border-left:5px solid ${safeColor(ms.colorA,"#16a34a")}">${clean(ms.labelA||"SIDE A",18)}</div>
+        <div class="score-box">${clean(ms.valueA??"0",10)} - ${clean(ms.valueB??"0",10)}</div>
+        <div class="team-block" style="border-right:5px solid ${safeColor(ms.colorB,"#0284c7")}">${clean(ms.labelB||"SIDE B",18)}</div>
+        <div class="clock-box">${clean(ms.timerText||"",12)}</div>
+      </div>`;
+  }
+
+  else{
+    const a=ms.teamA||ms.playerA||{};
+    const b=ms.teamB||ms.playerB||{};
+    const meta=ms.quarter||ms.period||ms.half||ms.status||ms.round||ms.eventTitle||gameId.toUpperCase();
+
+    bar=`
+      <div class="fifa-bar">
+        <div class="live-badge"><span class="live-dot"></span>${clean(meta,24)}</div>
+        <div class="team-block">${clean(a.name||"TEAM A",20)}</div>
+        <div class="score-box">${Number(a.score??a.points)||0} - ${Number(b.score??b.points)||0}</div>
+        <div class="team-block">${clean(b.name||"TEAM B",20)}</div>
+      </div>`;
+  }
+
+  el.innerHTML=brandHTML+bar;
+}
+
+function applyGraphicStyles(root){
+  const master=Boolean(root.masterGraphicsOn);
+  const graphics=root.global?.graphics||{};
+
+  GRAPHIC_IDS.forEach(id=>{
+    const el=$("layer-"+id);
+    if(!el)return;
+
+    const g=graphics[id]||{};
+    const visible=master&&Boolean(g.enabled);
+
+    el.classList.toggle("is-visible",visible);
+
+    if(!visible)return;
+
+    el.style.opacity=String(clamp(g.opacity??100,0,100,100)/100);
+    el.style.color=safeColor(g.textColor,"#ffffff");
+    el.style.backgroundColor=g.transparentBg
+      ?"transparent":safeColor(g.bgColor,"#0b1220");
+
+    if(id!=="watermark"&&id!=="ticker"){
+      const scale=clamp(g.scale??1,.5,2,1);
+      const x=clamp(g.x??0,-960,960,0);
+      const y=clamp(g.y??0,-540,540,0);
+      el.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
     }
+  });
+}
 
-    function renderPenDots(list = []) {
-      return list
-        .map((v) => `<span class="pen-dot ${v === "goal" ? "goal" : v === "miss" ? "miss" : ""}"></span>`)
-        .join("");
-    }
+function renderOverlay(root){
+  if(!root)return;
+  latestState=root;
 
-    function readCache() {
-      try {
-        return JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      } catch {
-        return null;
-      }
-    }
+  const branding=root.global?.branding||{};
+  const commentators=root.global?.commentators||{};
+  const ads=root.global?.ads||{};
 
-    function applyGraphicStyles(root) {
-      const masterOn = Boolean(root?.masterGraphicsOn);
-      const graphics = root?.global?.graphics || {};
+  $("comm1-text").textContent=commentators.comm1||"Commentator 1";
+  $("comm2-text").textContent=commentators.comm2||"Commentator 2";
 
-      for (const id of GRAPHIC_IDS) {
-        const el = document.getElementById(`layer-${id}`);
-        if (!el) continue;
+  const logo=safeImage(branding.cornerLogoDataUrl);
+  $("layer-cornerLogo").innerHTML=
+    `${logo?`<img src="${logo}" alt="Brand Logo">`:""}<span>${clean(branding.brandName||"VSD ENTERTAINMENTS",40)}</span>`;
 
-        const g = graphics[id] || {};
-        const visible = masterOn && Boolean(g.enabled);
-        el.classList.toggle("is-visible", visible);
+  const sponsorImage=safeImage(ads.sponsorImageDataUrl);
+  $("layer-sponsorAd").innerHTML=ads.sponsorActive
+    ? `${sponsorImage?`<img src="${sponsorImage}" alt="Sponsor">`:""}<span>${clean(ads.sponsorName||"Sponsor",60)}</span>`
+    : "";
 
-        if (!visible) continue;
+  $("layer-lowerThird").textContent=
+    ads.lowerThirdActive?ads.lowerThirdText||"": "";
 
-        el.style.opacity = String(clamp(g.opacity ?? 100, 0, 100, 100) / 100);
-        el.style.color = g.textColor || "#ffffff";
-        el.style.backgroundColor = g.transparentBg ? "transparent" : (g.bgColor || "#0b1220");
+  $("layer-nextMatch").textContent=
+    ads.nextMatchActive?ads.nextMatchText||"": "";
 
-        if (id !== "watermark" && id !== "ticker") {
-          const scale = clamp(g.scale ?? 1, 0.5, 2, 1);
-          const x = Number(g.x || 0);
-          const y = Number(g.y || 0);
-          el.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-        }
-      }
-    }
+  const tickerMessages=[
+    ads.tickerActive?ads.tickerText:"",
+    ads.customActive?ads.customMessage:""
+  ].filter(Boolean);
 
-    function renderScoreboard(gameId, ms, branding) {
-      const el = document.getElementById("layer-scoreboard");
-      if (!el) return;
+  $("ticker-track").textContent=tickerMessages.join("   ///   ");
 
-      const chip = branding?.showBrandOnScoreboard
-        ? `<div class="brand-strip">${branding?.showYoutubeIcon ? "▶ " : ""}${sanitize(branding?.brandName || "VSD ENTERTAINMENTS", 40)}</div>`
-        : "";
+  const gameId=root.activeGame||"football";
+  const ms=root.matches?.[gameId]?.state||{};
 
-      let bar = "";
-      if (gameId === "football") {
-        const a = ms.teamA || {};
-        const b = ms.teamB || {};
-        const added = Number(ms.addedTime) > 0 ? ` +${ms.addedTime}'` : "";
-        const penHtml = ms.penaltyActive
-          ? `<div class="penalty-row">
-              <span>PEN ${sanitize(a.short || a.name, 8)}<span class="pen-dots">${renderPenDots(a.penalties)}</span></span>
-              <span>${sanitize(b.short || b.name, 8)}<span class="pen-dots">${renderPenDots(b.penalties)}</span></span>
-            </div>`
-          : "";
+  renderScoreboard(gameId,ms,branding);
 
-        bar = `
-          <div class="fifa-bar">
-            ${ms.live ? `<div class="live-badge"><span class="live-dot"></span>LIVE</div>` : ""}
-            <div class="team-block"><span class="jersey-chip" style="background:${a.jerseyColor || "#e11d48"}"></span>${sanitize(a.name, 20)}</div>
-            <div class="score-box">${a.score || 0} - ${b.score || 0}</div>
-            <div class="team-block">${sanitize(b.name, 20)}<span class="jersey-chip" style="background:${b.jerseyColor || "#2563eb"}"></span></div>
-            <div class="clock-box">${sanitize(ms.period, 16)} ${formatClock(ms.clockSeconds)}${added}</div>
-          </div>
-          ${penHtml}
-        `;
-      } else if (gameId === "cricket") {
-        bar = `
-          <div class="fifa-bar">
-            <div class="live-badge"><span class="live-dot"></span>${sanitize(ms.innings, 16)}</div>
-            <div class="team-block">${sanitize(ms.battingTeam, 20)}</div>
-            <div class="score-box">${ms.runs || 0}/${ms.wickets || 0} (${sanitize(ms.overs, 8)})</div>
-            <div class="clock-box">Extras ${ms.extras || 0}</div>
-          </div>
-          <div class="penalty-row">
-            <span>${sanitize(ms.striker, 28)} • ${sanitize(ms.nonStriker, 28)}</span>
-            <span>Bowl: ${sanitize(ms.bowler, 24)}</span>
-          </div>
-        `;
-      } else if (gameId === "custom") {
-        bar = `
-          <div class="fifa-bar">
-            <div class="live-badge">${sanitize(ms.extraFieldLabel, 12)}: ${sanitize(ms.extraFieldValue, 12)}</div>
-            <div class="team-block" style="border-left:5px solid ${ms.colorA || "#16a34a"}">${sanitize(ms.labelA, 18)}</div>
-            <div class="score-box">${sanitize(ms.valueA, 10)} – ${sanitize(ms.valueB, 10)}</div>
-            <div class="team-block" style="border-right:5px solid ${ms.colorB || "#0284c7"}">${sanitize(ms.labelB, 18)}</div>
-            <div class="clock-box">${sanitize(ms.timerText, 12)}</div>
-          </div>
-        `;
-      } else {
-        const a = ms.teamA || ms.playerA || {};
-        const b = ms.teamB || ms.playerB || {};
-        const meta = ms.quarter || ms.period || ms.half || ms.status || ms.round || ms.eventTitle || gameId.toUpperCase();
-        bar = `
-          <div class="fifa-bar">
-            <div class="live-badge"><span class="live-dot"></span>${sanitize(meta, 24)}</div>
-            <div class="team-block">${sanitize(a.name, 20)}</div>
-            <div class="score-box">${a.score ?? a.points ?? 0} – ${b.score ?? b.points ?? 0}</div>
-            <div class="team-block">${sanitize(b.name, 20)}</div>
-          </div>
-        `;
-      }
+  $("layer-eventBanner").textContent=ms.activeAlert||"";
 
-      el.innerHTML = chip + bar;
-    }
+  const stats=$("layer-lineupStats");
 
-    function renderOverlay(root) {
-      if (!root) return;
-      latestState = structuredClone(root);
+  if(gameId==="football"){
+    const a=ms.teamA||{};
+    const b=ms.teamB||{};
 
-      const { branding, commentators, ads } = root.global || {};
-      document.getElementById("comm1-text").textContent = sanitize(commentators?.comm1 || "Commentator 1", 40);
-      document.getElementById("comm2-text").textContent = sanitize(commentators?.comm2 || "Commentator 2", 40);
+    stats.innerHTML=`
+      <div><strong>STATS:</strong>
+        Fouls ${Number(a.fouls)||0}-${Number(b.fouls)||0}
+        | Corners ${Number(a.corners)||0}-${Number(b.corners)||0}
+        | YC ${Number(a.yellowCards)||0}-${Number(b.yellowCards)||0}
+        | RC ${Number(a.redCards)||0}-${Number(b.redCards)||0}
+      </div>
+      <div><strong>HOME:</strong> ${clean(a.lineup||"Lineup not added",180)}</div>
+      <div><strong>AWAY:</strong> ${clean(b.lineup||"Lineup not added",180)}</div>`;
+  }else{
+    const summary=Object.entries(ms)
+      .filter(([key,value])=>!["history","activeAlert"].includes(key)&&
+        (typeof value!=="object"||value===null))
+      .map(([key,value])=>`${key}: ${value}`)
+      .join(" | ");
+    stats.textContent=summary;
+  }
 
-      document.getElementById("layer-cornerLogo").innerHTML =
-        `${branding?.cornerLogoDataUrl ? `<img src="${branding.cornerLogoDataUrl}" alt="Logo" />` : ""}<span>${sanitize(branding?.brandName || "VSD ENTERTAINMENTS", 32)}</span>`;
+  applyGraphicStyles(root);
+}
 
-      document.getElementById("layer-sponsorAd").innerHTML =
-        ads?.sponsorActive ? `${ads.sponsorImageDataUrl ? `<img src="${ads.sponsorImageDataUrl}" alt="Sponsor" />` : ""}<span>${sanitize(ads.sponsorName, 40)}</span>` : "";
+/* Local display refresh only. Firebase is not written every second. */
+setInterval(()=>{
+  if(!latestState)return;
+  const game=latestState.activeGame||"football";
+  if(game!=="football")return;
+  const ms=latestState.matches?.football?.state;
+  if(!ms)return;
+  renderScoreboard("football",ms,latestState.global?.branding);
+},250);
 
-      document.getElementById("layer-lowerThird").textContent =
-        ads?.lowerThirdActive ? sanitize(ads.lowerThirdText, 120) : "";
+/* Show cached graphics immediately, then subscribe to Firebase. */
+const cached=readCache();
+if(cached)renderOverlay(cached);
 
-      document.getElementById("layer-nextMatch").textContent =
-        ads?.nextMatchActive ? sanitize(ads.nextMatchText, 120) : "";
+try{
+  const db=getBroadcastDatabase();
 
-      document.getElementById("ticker-track").textContent =
-        [ads?.tickerActive && ads?.tickerText, ads?.customActive && ads?.customMessage]
-          .filter(Boolean)
-          .map((t) => sanitize(t, 240))
-          .join("   ///   ");
+  onValue(ref(db,BROADCAST_ROOT_PATH),snapshot=>{
+    if(!snapshot.exists())return;
 
-      const gameId = root.activeGame || "football";
-      const ms = root.matches?.[gameId]?.state || {};
+    const value=snapshot.val();
+    try{
+      localStorage.setItem(CACHE_KEY,JSON.stringify(value));
+    }catch(error){}
 
-      renderScoreboard(gameId, ms, branding);
+    renderOverlay(value);
+  },error=>{
+    console.error("VSD Firebase sync error:",error);
+  });
 
-      document.getElementById("layer-eventBanner").textContent =
-        ms.activeAlert ? sanitize(ms.activeAlert, 90) : "";
-
-      const statsEl = document.getElementById("layer-lineupStats");
-      if (gameId === "football") {
-        const a = ms.teamA || {};
-        const b = ms.teamB || {};
-        statsEl.innerHTML = `
-          <div><strong>Stats:</strong> Fouls ${a.fouls || 0}-${b.fouls || 0} | Corners ${a.corners || 0}-${b.corners || 0} | YC ${a.yellowCards || 0}-${b.yellowCards || 0} | RC ${a.redCards || 0}-${b.redCards || 0}</div>
-          <div><strong>Lineup A:</strong> ${sanitize(a.lineup, 180)}</div>
-          <div><strong>Lineup B:</strong> ${sanitize(b.lineup, 180)}</div>
-        `;
-      } else {
-        statsEl.textContent = sanitize(JSON.stringify(ms), 220);
-      }
-
-      applyGraphicStyles(root);
-    }
-
-    setInterval(() => {
-      if (!latestState) return;
-      const gameId = latestState.activeGame;
-      const ms = latestState.matches?.[gameId]?.state;
-      if (gameId === "football" && ms?.clockRunning) {
-        ms.clockSeconds = Number(ms.clockSeconds || 0) + 1;
-        renderScoreboard(gameId, ms, latestState.global?.branding);
-      }
-    }, 1000);
-
-    const cached = readCache();
-    if (cached) renderOverlay(cached);
-
-    const db = getBroadcastDatabase();
-    if (db) {
-      onValue(ref(db, BROADCAST_ROOT_PATH), (snap) => {
-        if (!snap.exists()) return;
-        const val = snap.val();
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify(val)); } catch {}
-        renderOverlay(val);
-      });
-    }
-  </script>
+}catch(error){
+  console.error("VSD Firebase connection error:",error);
+}
+</script>
 </body>
 </html>
