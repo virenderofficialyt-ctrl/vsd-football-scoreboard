@@ -19,13 +19,16 @@ body{margin:0;background:transparent;font-family:Arial,sans-serif;color:white}
 </style>
 </head>
 <body>
+
 <div class="scoreboard">
- <div class="team" id="teamA">TEAM A</div>
- <div>
-  <div class="score"><span id="scoreA">0</span> - <span id="scoreB">0</span></div>
-  <div class="status">● LIVE</div>
- </div>
- <div class="team" id="teamB">TEAM B</div>
+  <div class="team" id="teamA">TEAM A</div>
+  <div>
+    <div class="score">
+      <span id="scoreA">0</span> - <span id="scoreB">0</span>
+    </div>
+    <div class="status">● LIVE</div>
+  </div>
+  <div class="team" id="teamB">TEAM B</div>
 </div>
 
 <script type="module">
@@ -33,12 +36,14 @@ import { db } from "./firebase-config.js";
 import { ref, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
 onValue(ref(db,"match"),(snapshot)=>{
- const d=snapshot.val() || {};
- document.getElementById("teamA").textContent=d.teamA || "TEAM A";
- document.getElementById("teamB").textContent=d.teamB || "TEAM B";
- document.getElementById("scoreA").textContent=d.scoreA ?? 0;
- document.getElementById("scoreB").textContent=d.scoreB ?? 0;
+  const d = snapshot.val() || {};
+
+  document.getElementById("teamA").textContent = d.teamA || "TEAM A";
+  document.getElementById("teamB").textContent = d.teamB || "TEAM B";
+  document.getElementById("scoreA").textContent = d.scoreA ?? 0;
+  document.getElementById("scoreB").textContent = d.scoreB ?? 0;
 });
 </script>
+
 </body>
 </html>
