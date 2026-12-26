@@ -12,55 +12,121 @@ input,button{padding:13px;margin:6px;border:0;border-radius:7px;font-size:16px}
 input{width:80%;box-sizing:border-box}
 button{background:#f5c542;font-weight:bold;cursor:pointer}
 .score{font-size:55px;font-weight:bold;margin:15px}
+#controls{display:none}
+#message{color:#f5c542;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
+
 <h1>VSD FOOTBALL LIVE</h1>
-<div class="panel">
-<h2>TEAM A</h2>
-<input id="teamA" placeholder="Team A Name">
-<div class="score" id="scoreA">0</div>
-<button onclick="changeScore('A',1)">+ GOAL</button>
-<button onclick="changeScore('A',-1)">- GOAL</button>
-</div>
-<div class="panel">
-<h2>TEAM B</h2>
-<input id="teamB" placeholder="Team B Name">
-<div class="score" id="scoreB">0</div>
-<button onclick="changeScore('B',1)">+ GOAL</button>
-<button onclick="changeScore('B',-1)">- GOAL</button>
-</div>
-<div class="panel">
-<button onclick="saveNames()">SAVE TEAM NAMES</button>
+<p id="message">Please sign in with your authorized Google account.</p>
+
+<button id="loginBtn" onclick="login()">SIGN IN WITH GOOGLE</button>
+<button id="logoutBtn" onclick="logout()" style="display:none">LOG OUT</button>
+
+<div id="controls">
+  <div class="panel">
+    <h2>TEAM A</h2>
+    <input id="teamA" placeholder="Team A Name">
+    <div class="score" id="scoreA">0</div>
+    <button onclick="changeScore('A',1)">+ GOAL</button>
+    <button onclick="changeScore('A',-1)">- GOAL</button>
+  </div>
+
+  <div class="panel">
+    <h2>TEAM B</h2>
+    <input id="teamB" placeholder="Team B Name">
+    <div class="score" id="scoreB">0</div>
+    <button onclick="changeScore('B',1)">+ GOAL</button>
+    <button onclick="changeScore('B',-1)">- GOAL</button>
+  </div>
+
+  <div class="panel">
+    <button onclick="saveNames()">SAVE TEAM NAMES</button>
+  </div>
 </div>
 
 <script type="module">
-import { db } from "./firebase-config.js";
-import { ref, onValue, update } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import { db, auth } from "./firebase-config.js";
 
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  ref,
+  onValue,
+  update,
+  runTransaction
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const allowedEmail = "virenderofficialyt@gmail.com";
 const matchRef = ref(db,"match");
 
-onValue(matchRef,(snapshot)=>{
- const d=snapshot.val() || {};
- document.getElementById("teamA").value=d.teamA || "";
- document.getElementById("teamB").value=d.teamB || "";
- document.getElementById("scoreA").textContent=d.scoreA ?? 0;
- document.getElementById("scoreB").textContent=d.scoreB ?? 0;
-});
-
-window.saveNames=()=>{
- update(matchRef,{
- teamA:document.getElementById("teamA").value,
- teamB:document.getElementById("teamB").value
- });
+window.login = async () => {
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({login_hint: allowedEmail});
+    await signInWithPopup(auth,provider);
+  } catch(error) {
+    document.getElementById("message").textContent = error.message;
+  }
 };
 
-window.changeScore=(team,amount)=>{
- const scoreRef=ref(db,"match/score"+team);
- onValue(scoreRef,(s)=>{
-  const current=s.val() ?? 0;
-  update(matchRef,{["score"+team]:Math.max(0,current+amount)});
- },{onlyOnce:true});
+window.logout = async () => {
+  await signOut(auth);
+};
+
+onAuthStateChanged(auth, async (user) => {
+  const message = document.getElementById("message");
+
+  if (user && user.email?.toLowerCase() === allowedEmail) {
+    document.getElementById("controls").style.display = "block";
+    document.getElementById("loginBtn").style.display = "none";
+    document.getElementById("logoutBtn").style.display = "inline-block";
+    message.textContent = "Authorized: " + user.email;
+  } else {
+    document.getElementById("controls").style.display = "none";
+    document.getElementById("loginBtn").style.display = "inline-block";
+    document.getElementById("logoutBtn").style.display = "none";
+
+    if (user) {
+      await signOut(auth);
+      message.textContent = "Access denied. Use the authorized Google account.";
+    } else {
+      message.textContent = "Please sign in with your authorized Google account.";
+    }
+  }
+});
+
+onValue(matchRef, (snapshot) => {
+  const d = snapshot.val() || {};
+  document.getElementById("teamA").value = d.teamA || "";
+  document.getElementById("teamB").value = d.teamB || "";
+  document.getElementById("scoreA").textContent = d.scoreA ?? 0;
+  document.getElementById("scoreB").textContent = d.scoreB ?? 0;
+});
+
+window.saveNames = async () => {
+  if (auth.currentUser?.email?.toLowerCase() !== allowedEmail) return;
+
+  await update(matchRef, {
+    teamA: document.getElementById("teamA").value,
+    teamB: document.getElementById("teamB").value
+  });
+};
+
+window.changeScore = async (team, amount) => {
+  if (auth.currentUser?.email?.toLowerCase() !== allowedEmail) return;
+
+  const scoreRef = ref(db,"match/score" + team);
+
+  await runTransaction(scoreRef, (current) => {
+    return Math.max(0, (Number(current) || 0) + amount);
+  });
 };
 </script>
 </body>
