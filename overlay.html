@@ -5,156 +5,573 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VSD Football Broadcast Overlay</title>
+
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,sans-serif;color:white}
-#score{position:absolute;top:35px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:24px;background:rgba(8,14,25,.94);border:2px solid #f5c542;border-radius:14px;padding:14px 28px;min-width:720px;justify-content:center}
-.team{display:flex;align-items:center;gap:12px;min-width:220px;font-size:24px;font-weight:900}
-.team img{width:55px;height:55px;object-fit:contain}
-.team.right{justify-content:flex-end}
-.points{font-size:44px;font-weight:900;color:#f5c542}
-.center{text-align:center;min-width:120px}
-#clock{font-size:25px;font-weight:bold}
-#phase{font-size:13px;color:#f5c542;margin-top:4px}
-#meta{position:absolute;top:130px;left:50%;transform:translateX(-50%);background:rgba(8,14,25,.85);padding:7px 20px;border-radius:0 0 9px 9px;font-size:16px}
-#ticker{position:absolute;bottom:35px;left:0;width:100%;overflow:hidden;background:rgba(8,14,25,.94);border-top:2px solid #f5c542;border-bottom:2px solid #f5c542;padding:12px 0;font-size:21px;font-weight:bold}
-#ticker span{display:inline-block;white-space:nowrap;padding-left:100%;animation:scroll 24s linear infinite}
-@keyframes scroll{to{transform:translateX(-100%)}}
-#events{position:absolute;left:35px;top:180px;width:350px;background:rgba(8,14,25,.88);border-left:4px solid #f5c542;padding:12px;border-radius:8px}
-.event{padding:7px 0;border-bottom:1px solid #475467;font-size:16px}
-#announcement{display:none;position:absolute;top:165px;left:50%;transform:translateX(-50%);background:#f5c542;color:#111;padding:16px 30px;border-radius:8px;font-size:25px;font-weight:900;max-width:85%;text-align:center}
-#banner{display:none;position:absolute;bottom:100px;left:50%;transform:translateX(-50%);max-width:75%;max-height:130px;background:rgba(0,0,0,.8);padding:8px;border-radius:8px}
-#banner img,#banner video{max-width:100%;max-height:115px;display:block}
-#fullAd{display:none;position:absolute;inset:0;background:rgba(0,0,0,.96);align-items:center;justify-content:center;z-index:10}
-#fullAd img,#fullAd video{max-width:95%;max-height:92%;object-fit:contain}
-#lower{display:none;position:absolute;bottom:125px;left:50%;transform:translateX(-50%);background:rgba(8,14,25,.95);border-left:6px solid #f5c542;padding:12px 24px;font-size:24px;font-weight:bold}
-#lineup,#motm{display:none;position:absolute;right:35px;top:180px;background:rgba(8,14,25,.92);border:2px solid #f5c542;border-radius:9px;padding:15px;max-width:340px;font-size:19px;white-space:pre-wrap}
-#motm{top:auto;bottom:160px}
+
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:transparent;
+  color:#fff;
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+:root{
+  --gold:#f5c542;
+  --dark:rgba(7,13,24,.94);
+  --line:rgba(245,197,66,.8);
+}
+
+#stage{
+  position:absolute;
+  width:min(100vw,177.7778vh);
+  height:min(100vh,56.25vw);
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  overflow:hidden;
+  background:transparent;
+}
+
+/* TOP MATCH INFORMATION */
+#meta{
+  position:absolute;
+  top:2.5%;
+  left:50%;
+  transform:translateX(-50%);
+  max-width:90%;
+  padding:9px 28px;
+  background:var(--dark);
+  border:1px solid var(--line);
+  border-radius:7px;
+  color:#fff;
+  font-size:clamp(12px,1.05vw,21px);
+  font-weight:800;
+  letter-spacing:1px;
+  text-align:center;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* MAIN SCOREBOARD */
+#score{
+  position:absolute;
+  top:10%;
+  left:3%;
+  width:94%;
+  height:15%;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  background:linear-gradient(100deg,rgba(8,15,29,.97),rgba(18,29,47,.97),rgba(8,15,29,.97));
+  border:2px solid var(--gold);
+  border-radius:15px;
+  box-shadow:0 8px 28px rgba(0,0,0,.35);
+  padding:10px 22px;
+  gap:20px;
+}
+
+.team{
+  min-width:0;
+  height:100%;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  font-weight:900;
+  font-size:clamp(18px,2.1vw,40px);
+  text-transform:uppercase;
+}
+
+.team.left{justify-content:flex-start;text-align:left}
+.team.right{justify-content:flex-end;text-align:right}
+
+.team img{
+  width:clamp(42px,5vw,86px);
+  height:clamp(42px,5vw,86px);
+  object-fit:contain;
+  flex-shrink:0;
+}
+
+.team span{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  overflow-wrap:anywhere;
+  line-height:1.05;
+}
+
+#centerScore{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-width:190px;
+  padding:0 18px;
+  border-left:1px solid rgba(255,255,255,.18);
+  border-right:1px solid rgba(255,255,255,.18);
+}
+
+#scoreNumbers{
+  color:var(--gold);
+  font-size:clamp(35px,4.2vw,76px);
+  line-height:1;
+  font-weight:1000;
+  white-space:nowrap;
+  text-shadow:0 2px 10px rgba(245,197,66,.2);
+}
+
+#clock{
+  margin-top:7px;
+  font-size:clamp(18px,1.8vw,32px);
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+}
+
+#phase{
+  margin-top:4px;
+  color:var(--gold);
+  font-size:clamp(10px,.85vw,16px);
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+/* SEPARATE INFORMATION PANELS */
+.panel{
+  position:absolute;
+  top:34%;
+  width:27%;
+  max-height:39%;
+  overflow:hidden;
+  background:var(--dark);
+  border:1px solid rgba(245,197,66,.75);
+  border-radius:10px;
+  box-shadow:0 5px 18px rgba(0,0,0,.3);
+}
+
+#events{left:3%}
+#lineup{right:3%}
+
+.panelTitle{
+  padding:11px 15px;
+  background:rgba(245,197,66,.15);
+  border-bottom:1px solid var(--line);
+  color:var(--gold);
+  font-size:clamp(13px,1.1vw,21px);
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.panelBody{
+  padding:12px 15px;
+  font-size:clamp(13px,1.05vw,20px);
+  line-height:1.5;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.event{
+  padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,.14);
+  font-size:clamp(12px,.95vw,18px);
+  line-height:1.4;
+}
+
+.event:last-child{border-bottom:0}
+
+.eventMinute{
+  color:var(--gold);
+  font-weight:900;
+}
+
+.eventType{font-weight:900}
+
+/* ANNOUNCEMENT */
+#announcement{
+  display:none;
+  position:absolute;
+  top:34%;
+  left:33%;
+  width:34%;
+  max-height:19%;
+  overflow:hidden;
+  padding:17px 22px;
+  border-radius:10px;
+  background:var(--gold);
+  color:#111;
+  border:2px solid #fff;
+  text-align:center;
+  font-size:clamp(17px,1.7vw,31px);
+  font-weight:1000;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+  box-shadow:0 6px 24px rgba(0,0,0,.3);
+}
+
+/* MAN OF THE MATCH */
+#motm{
+  display:none;
+  position:absolute;
+  left:50%;
+  bottom:18%;
+  transform:translateX(-50%);
+  width:38%;
+  max-height:11%;
+  overflow:hidden;
+  padding:12px 20px;
+  text-align:center;
+  background:var(--dark);
+  border:2px solid var(--gold);
+  border-radius:9px;
+  font-size:clamp(16px,1.5vw,28px);
+  font-weight:900;
+  overflow-wrap:anywhere;
+}
+
+#motmTitle{
+  display:block;
+  color:var(--gold);
+  font-size:.68em;
+  margin-bottom:4px;
+  letter-spacing:1px;
+}
+
+/* BANNER AD */
+#banner{
+  display:none;
+  position:absolute;
+  left:50%;
+  bottom:6.5%;
+  transform:translateX(-50%);
+  width:auto;
+  max-width:70%;
+  max-height:10%;
+  padding:5px;
+  background:rgba(0,0,0,.85);
+  border:1px solid var(--gold);
+  border-radius:7px;
+  z-index:5;
+}
+
+#banner img,#banner video{
+  display:block;
+  max-width:100%;
+  max-height:85px;
+  object-fit:contain;
+}
+
+/* BOTTOM TICKER */
+#ticker{
+  display:none;
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  height:5.2%;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  background:rgba(5,10,20,.97);
+  border-top:2px solid var(--gold);
+  border-bottom:2px solid var(--gold);
+  z-index:6;
+}
+
+#tickerText{
+  display:inline-block;
+  white-space:nowrap;
+  padding-left:100%;
+  font-size:clamp(15px,1.25vw,24px);
+  font-weight:900;
+  color:#fff;
+  animation:scrollTicker 25s linear infinite;
+}
+
+@keyframes scrollTicker{
+  from{transform:translateX(0)}
+  to{transform:translateX(-100%)}
+}
+
+/* FULL SCREEN AD */
+#fullAd{
+  display:none;
+  position:absolute;
+  inset:0;
+  z-index:100;
+  background:rgba(0,0,0,.98);
+  align-items:center;
+  justify-content:center;
+}
+
+#fullAd img,#fullAd video{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+/* SMALL BRAND MARK */
+#brand{
+  position:absolute;
+  right:2%;
+  top:2%;
+  color:rgba(255,255,255,.7);
+  font-size:clamp(10px,.7vw,14px);
+  font-weight:900;
+  letter-spacing:2px;
+}
+
+/* HIDE EMPTY PANELS */
+.hidden{display:none!important}
 </style>
 </head>
-<body>
 
-<div id="score">
-  <div class="team"><img id="logoA" hidden><span id="teamA">TEAM A</span></div>
-  <div class="points"><span id="scoreA">0</span> - <span id="scoreB">0</span></div>
-  <div class="team right"><span id="teamB">TEAM B</span><img id="logoB" hidden></div>
-  <div class="center">
-    <div id="clock">00:00</div>
-    <div id="phase">PRE-MATCH</div>
+<body>
+<div id="stage">
+
+  <div id="brand">VSD ENTERTAINMENTS</div>
+
+  <div id="meta"></div>
+
+  <section id="score">
+    <div class="team left" id="teamABox">
+      <img id="logoA" hidden>
+      <span id="teamA">TEAM A</span>
+    </div>
+
+    <div id="centerScore">
+      <div id="scoreNumbers">
+        <span id="scoreA">0</span>
+        <span> - </span>
+        <span id="scoreB">0</span>
+      </div>
+      <div id="clock">00:00</div>
+      <div id="phase">PRE-MATCH</div>
+    </div>
+
+    <div class="team right" id="teamBBox">
+      <span id="teamB">TEAM B</span>
+      <img id="logoB" hidden>
+    </div>
+  </section>
+
+  <section id="events" class="panel">
+    <div class="panelTitle">MATCH EVENTS</div>
+    <div id="eventsBody" class="panelBody"></div>
+  </section>
+
+  <section id="lineup" class="panel">
+    <div class="panelTitle">TEAM LINEUP / PLAYER INFO</div>
+    <div id="lineupBody" class="panelBody"></div>
+  </section>
+
+  <div id="announcement"></div>
+
+  <div id="motm">
+    <span id="motmTitle">MAN OF THE MATCH</span>
+    <span id="motmName"></span>
   </div>
+
+  <div id="banner"></div>
+  <div id="fullAd"></div>
+
+  <div id="ticker">
+    <span id="tickerText"></span>
+  </div>
+
 </div>
 
-<div id="meta"></div>
-<div id="events"></div>
-<div id="announcement"></div>
-<div id="banner"></div>
-<div id="fullAd"></div>
-<div id="lower"></div>
-<div id="lineup"></div>
-<div id="motm"></div>
-<div id="ticker"><span id="tickerText"></span></div>
-
 <script type="module">
-import {ref,onValue} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import {ref,onValue} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
 import {db} from "./firebase-config.js";
 
-const $=id=>document.getElementById(id);
-const root=ref(db,"broadcast");
-let clockSeconds=0;
-let clockRunning=false;
-let lastSync=Date.now();
-let currentAdStarted=0;
+const $ = id => document.getElementById(id);
+const root = ref(db,"broadcast");
+
+let clockSeconds = 0;
+let clockRunning = false;
+let lastSync = Date.now();
+
+let adSignature = "";
+let adTimeout = null;
+
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
 
 function show(id,visible,display="block"){
-  $(id).style.display=visible?display:"none";
+  $(id).style.display = visible ? display : "none";
 }
-function safe(v){
-  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
+
 function setLogo(id,url){
-  const el=$(id);
+  const img = $(id);
+
   if(url){
-    el.src=url;
-    el.hidden=false;
-    el.onerror=()=>{el.hidden=true};
+    img.src = url;
+    img.hidden = false;
+    img.onerror = () => {
+      img.hidden = true;
+    };
   }else{
-    el.removeAttribute("src");
-    el.hidden=true;
+    img.removeAttribute("src");
+    img.hidden = true;
   }
 }
-function renderEvents(events){
-  const list=Array.isArray(events)?events:[];
-  $("events").innerHTML=list.slice(0,5).map(e=>
-    `<div class="event">${safe(e.minute)}' | ${safe(e.type)}<br>${safe(e.team)}: ${safe(e.player)}</div>`
-  ).join("");
+
+function formatTime(total){
+  total = Math.max(0,Number(total)||0);
+  const m = Math.floor(total/60).toString().padStart(2,"0");
+  const s = (total%60).toString().padStart(2,"0");
+  return m + ":" + s;
 }
+
+function renderEvents(events){
+  const list = Array.isArray(events) ? events.slice(0,5) : [];
+
+  $("eventsBody").innerHTML = list.map(e => `
+    <div class="event">
+      <span class="eventMinute">${safe(e.minute)}'</span>
+      <span class="eventType">${safe(e.type)}</span>
+      <br>
+      ${safe(e.team)}: ${safe(e.player)}
+    </div>
+  `).join("");
+
+  show("events",list.length > 0);
+}
+
 function renderAd(ad){
+  const signature = ad && ad.active
+    ? [ad.startedAt,ad.url,ad.placement,ad.type,ad.duration].join("|")
+    : "inactive";
+
+  if(signature === adSignature) return;
+
+  adSignature = signature;
+
+  if(adTimeout){
+    clearTimeout(adTimeout);
+    adTimeout = null;
+  }
+
+  $("banner").innerHTML = "";
+  $("fullAd").innerHTML = "";
+
   show("banner",false);
   show("fullAd",false,"flex");
-  if(!ad||!ad.active||!ad.url)return;
-  const isFull=ad.placement==="full";
-  const target=$(isFull?"fullAd":"banner");
-  target.innerHTML="";
+
+  if(!ad || !ad.active || !ad.url) return;
+
+  const isFull = ad.placement === "full";
+  const target = $(isFull ? "fullAd" : "banner");
+
   let media;
-  if(ad.type==="video"){
-    media=document.createElement("video");
-    media.src=ad.url;
-    media.autoplay=true;
-    media.muted=true;
-    media.loop=true;
-    media.playsInline=true;
-    media.controls=true;
+
+  if(ad.type === "video"){
+    media = document.createElement("video");
+    media.src = ad.url;
+    media.autoplay = true;
+    media.muted = true;
+    media.loop = true;
+    media.playsInline = true;
+    media.controls = false;
   }else{
-    media=document.createElement("img");
-    media.src=ad.url;
-    media.alt=ad.name||"Advertisement";
+    media = document.createElement("img");
+    media.src = ad.url;
+    media.alt = ad.name || "Advertisement";
   }
+
   target.appendChild(media);
-  show(isFull?"fullAd":"banner",true,isFull?"flex":"block");
-  currentAdStarted=Number(ad.startedAt||Date.now());
+  show(isFull ? "fullAd" : "banner",true,isFull ? "flex" : "block");
+
+  const duration = Math.max(3,Number(ad.duration)||10);
+
+  adTimeout = setTimeout(() => {
+    show("banner",false);
+    show("fullAd",false,"flex");
+    $("banner").innerHTML = "";
+    $("fullAd").innerHTML = "";
+  },duration*1000);
 }
-onValue(root,snap=>{
-  const d=snap.val()||{};
-  $("teamA").textContent=d.teamA||"TEAM A";
-  $("teamB").textContent=d.teamB||"TEAM B";
-  $("scoreA").textContent=d.scoreA??0;
-  $("scoreB").textContent=d.scoreB??0;
-  $("phase").textContent=d.phase||"PRE-MATCH";
-  $("meta").textContent=[d.tournament,d.matchNo,d.venue].filter(Boolean).join("  |  ");
-  $("clock").textContent=formatTime(Number(d.clockSeconds||0));
-  clockSeconds=Number(d.clockSeconds||0);
-  clockRunning=!!d.clockRunning;
-  lastSync=Date.now();
+
+onValue(root,snapshot => {
+  const d = snapshot.val() || {};
+
+  /* TEAM NAMES AND LOGOS */
+  $("teamA").textContent = d.teamA || "TEAM A";
+  $("teamB").textContent = d.teamB || "TEAM B";
+
   setLogo("logoA",d.logoA);
   setLogo("logoB",d.logoB);
 
-  show("score",d.showScore!==false,"flex");
-  show("events",d.showEvents!==false);
-  show("ticker",d.showTicker!==false);
-  show("lineup",!!d.showLineup);
-  show("motm",!!d.showMotm);
+  /* SCORE */
+  $("scoreA").textContent = d.scoreA ?? 0;
+  $("scoreB").textContent = d.scoreB ?? 0;
 
-  $("tickerText").textContent=d.ticker||"";
-  $("announcement").textContent=d.announcement||"";
+  /* MATCH INFORMATION */
+  $("meta").textContent = [
+    d.tournament,
+    d.matchNo ? "MATCH " + d.matchNo : "",
+    d.venue
+  ].filter(Boolean).join("  |  ");
+
+  $("phase").textContent = d.phase || "PRE-MATCH";
+
+  /* TIMER */
+  clockSeconds = Number(d.clockSeconds || 0);
+  clockRunning = !!d.clockRunning;
+  lastSync = Date.now();
+
+  $("clock").textContent = formatTime(clockSeconds);
+
+  /* VISIBILITY CONTROLS */
+  show("score",d.showScore !== false,"grid");
+  show("ticker",d.showTicker !== false && !!d.ticker,"flex");
+  show("lineup",!!d.showLineup && !!d.lineup);
+  show("motm",!!d.showMotm && !!d.motm);
+
+  /* EVENTS */
+  if(d.showEvents !== false){
+    renderEvents(d.events);
+  }else{
+    show("events",false);
+  }
+
+  /* ANNOUNCEMENT */
+  $("announcement").textContent = d.announcement || "";
   show("announcement",!!d.announcement);
 
-  $("lineup").textContent=d.lineup||"";
-  $("motm").textContent=d.motm?("MAN OF THE MATCH: "+d.motm):"";
+  /* LINEUP */
+  $("lineupBody").textContent = d.lineup || "";
 
-  renderEvents(d.events);
+  /* MAN OF THE MATCH */
+  $("motmName").textContent = d.motm || "";
+
+  /* TICKER */
+  $("tickerText").textContent = d.ticker || "";
+
+  /* ADVERTISEMENT */
   renderAd(d.adDisplay);
 });
-function formatTime(total){
-  const m=Math.floor(total/60).toString().padStart(2,"0");
-  const s=(total%60).toString().padStart(2,"0");
-  return m+":"+s;
-}
-setInterval(()=>{
+
+/* SMOOTH TIMER DISPLAY */
+setInterval(() => {
   if(clockRunning){
-    const elapsed=Math.floor((Date.now()-lastSync)/1000);
-    $("clock").textContent=formatTime(clockSeconds+elapsed);
+    const elapsed = Math.floor((Date.now()-lastSync)/1000);
+    $("clock").textContent = formatTime(clockSeconds+elapsed);
   }
 },250);
+
 </script>
 </body>
 </html>
