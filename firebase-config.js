@@ -9,7 +9,7 @@ import { getDatabase } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-
 export const firebaseConfig = {
   apiKey: "PASTE_YOUR_EXISTING_API_KEY",
   authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://PASTE_YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+  databaseURL: "https://vsd-live-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "PASTE_YOUR_PROJECT_ID",
   storageBucket: "PASTE_YOUR_PROJECT_ID.appspot.com",
   messagingSenderId: "PASTE_YOUR_SENDER_ID",
