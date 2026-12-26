@@ -2,132 +2,365 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VSD Football Scoreboard Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VSD Football Broadcast Control</title>
 <style>
-body{font-family:Arial;background:#101820;color:white;padding:20px;text-align:center}
-h1{color:#f5c542}
-.panel{max-width:500px;margin:20px auto;background:#1d2935;padding:20px;border-radius:14px}
-input,button{padding:13px;margin:6px;border:0;border-radius:7px;font-size:16px}
-input{width:80%;box-sizing:border-box}
-button{background:#f5c542;font-weight:bold;cursor:pointer}
-.score{font-size:55px;font-weight:bold;margin:15px}
-#controls{display:none}
-#message{color:#f5c542;overflow-wrap:anywhere}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif;padding:18px}
+h1{color:#f5c542;margin:0 0 8px}
+h2{font-size:18px;color:#f5c542;border-bottom:1px solid #344054;padding-bottom:8px}
+small{color:#aab4c5}
+.card{background:#172235;border:1px solid #344054;border-radius:12px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+input,select,textarea{width:100%;padding:11px;margin:5px 0 12px;background:#0b1220;color:white;border:1px solid #475467;border-radius:7px}
+button{padding:11px 15px;border:0;border-radius:7px;background:#f5c542;color:#111;font-weight:bold;cursor:pointer;margin:4px}
+button.secondary{background:#344054;color:white}
+button.danger{background:#c0392b;color:white}
+label{font-size:13px;color:#cbd5e1}
+.score{font-size:30px;font-weight:bold;text-align:center;margin:8px}
+.status{padding:9px;background:#0b1220;border-radius:7px;margin-top:10px}
+#login{max-width:420px;margin:70px auto;text-align:center}
 </style>
 </head>
 <body>
 
-<h1>VSD FOOTBALL LIVE</h1>
-<p id="message">Please sign in with your authorized Google account.</p>
-
-<button id="loginBtn" onclick="login()">SIGN IN WITH GOOGLE</button>
-<button id="logoutBtn" onclick="logout()" style="display:none">LOG OUT</button>
-
-<div id="controls">
-  <div class="panel">
-    <h2>TEAM A</h2>
-    <input id="teamA" placeholder="Team A Name">
-    <div class="score" id="scoreA">0</div>
-    <button onclick="changeScore('A',1)">+ GOAL</button>
-    <button onclick="changeScore('A',-1)">- GOAL</button>
-  </div>
-
-  <div class="panel">
-    <h2>TEAM B</h2>
-    <input id="teamB" placeholder="Team B Name">
-    <div class="score" id="scoreB">0</div>
-    <button onclick="changeScore('B',1)">+ GOAL</button>
-    <button onclick="changeScore('B',-1)">- GOAL</button>
-  </div>
-
-  <div class="panel">
-    <button onclick="saveNames()">SAVE TEAM NAMES</button>
-  </div>
+<div id="login" class="card">
+<h1>VSD FOOTBALL</h1>
+<h2>Broadcast Control Login</h2>
+<p>Sign in with your authorized Google account.</p>
+<button id="loginBtn">Sign in with Google</button>
+<p id="loginMsg"></p>
 </div>
 
+<main id="panel" style="display:none">
+<h1>VSD FOOTBALL BROADCAST SYSTEM</h1>
+<small>Live Match Control Panel</small>
+<div class="status" id="connection">Connecting to Firebase...</div>
+
+<section class="card">
+<h2>Match Information</h2>
+<div class="grid">
+<div><label>Tournament Name</label><input id="tournament" placeholder="Tournament name"></div>
+<div><label>Match Number</label><input id="matchNo" placeholder="Match number"></div>
+<div><label>Venue</label><input id="venue" placeholder="Ground / Venue"></div>
+<div><label>Match Phase</label>
+<select id="phase">
+<option>PRE-MATCH</option><option>1ST HALF</option><option>HALF TIME</option><option>2ND HALF</option><option>EXTRA TIME</option><option>PENALTY SHOOTOUT</option><option>FULL TIME</option>
+</select></div>
+</div>
+<button onclick="saveMatchInfo()">Save Match Information</button>
+</section>
+
+<section class="card">
+<h2>Team & Score Control</h2>
+<div class="grid">
+<div>
+<label>Team A Name</label><input id="teamA" placeholder="Home team">
+<label>Team A Logo URL</label><input id="logoA" placeholder="https://...">
+<label>Team A Colour</label><input id="colorA" type="color" value="#e63946">
+<div class="score" id="scoreA">0</div>
+<button onclick="changeScore('scoreA',1)">+ Goal</button>
+<button class="secondary" onclick="changeScore('scoreA',-1)">− Goal</button>
+</div>
+<div>
+<label>Team B Name</label><input id="teamB" placeholder="Away team">
+<label>Team B Logo URL</label><input id="logoB" placeholder="https://...">
+<label>Team B Colour</label><input id="colorB" type="color" value="#2563eb">
+<div class="score" id="scoreB">0</div>
+<button onclick="changeScore('scoreB',1)">+ Goal</button>
+<button class="secondary" onclick="changeScore('scoreB',-1)">− Goal</button>
+</div>
+</div>
+<button onclick="saveTeams()">Save Team Details</button>
+<button class="danger" onclick="resetScore()">Reset Score</button>
+</section>
+
+<section class="card">
+<h2>Match Timer</h2>
+<div class="score" id="clock">00:00</div>
+<button onclick="startClock()">START</button>
+<button class="secondary" onclick="pauseClock()">PAUSE</button>
+<button class="secondary" onclick="resetClock()">RESET</button>
+<div class="grid">
+<div><label>Set Minutes</label><input id="setMinutes" type="number" min="0" value="0"></div>
+<div><label>Set Seconds</label><input id="setSeconds" type="number" min="0" max="59" value="0"></div>
+</div>
+<button onclick="setClock()">Set Match Time</button>
+</section>
+
+<section class="card">
+<h2>Match Events</h2>
+<div class="grid">
+<div><label>Event Type</label>
+<select id="eventType">
+<option>GOAL</option><option>YELLOW CARD</option><option>RED CARD</option><option>SUBSTITUTION</option><option>OWN GOAL</option>
+</select></div>
+<div><label>Team</label><select id="eventTeam"><option>Team A</option><option>Team B</option></select></div>
+<div><label>Player Name</label><input id="eventPlayer" placeholder="Player name"></div>
+<div><label>Minute</label><input id="eventMinute" placeholder="e.g. 45"></div>
+</div>
+<button onclick="addEvent()">Add Match Event</button>
+<div id="eventsList"></div>
+</section>
+
+<section class="card">
+<h2>Announcements & Ticker</h2>
+<label>Live Announcement</label>
+<textarea id="announcement" rows="2" placeholder="Type announcement..."></textarea>
+<button onclick="saveAnnouncement()">Show Announcement</button>
+<button class="secondary" onclick="clearAnnouncement()">Clear Announcement</button>
+<label>Scrolling Ticker Text</label>
+<input id="ticker" placeholder="Enter scrolling ticker message">
+<button onclick="saveTicker()">Update Ticker</button>
+</section>
+
+<section class="card">
+<h2>Advertisement Manager</h2>
+<div class="grid">
+<div><label>Advertiser / Sponsor Name</label><input id="adName" placeholder="Sponsor name"></div>
+<div><label>Ad Type</label><select id="adType"><option value="image">Image</option><option value="video">Video</option></select></div>
+<div><label>Ad Display</label><select id="adPlacement"><option value="banner">Banner</option><option value="full">Full Screen</option></select></div>
+<div><label>Duration (seconds)</label><input id="adDuration" type="number" min="3" value="10"></div>
+</div>
+<label>Public HTTPS Image / Video URL</label>
+<input id="adUrl" placeholder="https://example.com/ad.jpg">
+<button onclick="addAd()">Add Advertisement</button>
+<button class="secondary" onclick="showNextAd()">Show Next Ad</button>
+<button class="danger" onclick="hideAd()">Hide Advertisement</button>
+<div id="adsList"></div>
+<small>Use direct public HTTPS media links. Files are not uploaded to Firebase by this panel.</small>
+</section>
+
+<section class="card">
+<h2>Player & Broadcast Graphics</h2>
+<div class="grid">
+<div><label>Lineup / Player Information</label><textarea id="lineup" rows="3" placeholder="Enter lineup or player details"></textarea><button onclick="saveLineup()">Show Lineup</button></div>
+<div><label>Man of the Match</label><input id="motm" placeholder="Player name"><button onclick="saveMotm()">Show Man of the Match</button></div>
+</div>
+<label><input id="showScore" type="checkbox" checked style="width:auto"> Show Scoreboard</label><br>
+<label><input id="showEvents" type="checkbox" checked style="width:auto"> Show Match Events</label><br>
+<label><input id="showTicker" type="checkbox" checked style="width:auto"> Show Ticker</label><br>
+<label><input id="showLineup" type="checkbox" style="width:auto"> Show Lineup</label><br>
+<label><input id="showMotm" type="checkbox" style="width:auto"> Show Man of the Match</label><br>
+<button onclick="saveVisibility()">Save Graphics Visibility</button>
+</section>
+
+<button class="danger" onclick="logout()">Sign Out</button>
+</main>
+
 <script type="module">
-import { db, auth } from "./firebase-config.js";
+import { signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { ref, onValue, update, get }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import { auth, db } from "./firebase-config.js";
 
-import {
-  GoogleAuthProvider,
-  signInWithPopup,
-  signOut,
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+const OWNER = "virenderofficialyt@gmail.com";
+const root = ref(db, "broadcast");
+let data = {};
+let seconds = 0;
+let clockRunning = false;
+let clockTimer = null;
+let ads = [];
 
-import {
-  ref,
-  onValue,
-  update,
-  runTransaction
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+const $ = id => document.getElementById(id);
+const write = patch => update(root, patch);
 
-const allowedEmail = "virenderofficialyt@gmail.com";
-const matchRef = ref(db,"match");
-
-window.login = async () => {
+$("loginBtn").onclick = async () => {
+  $("loginMsg").textContent = "Signing in...";
   try {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({login_hint: allowedEmail});
-    await signInWithPopup(auth,provider);
-  } catch(error) {
-    document.getElementById("message").textContent = error.message;
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  } catch(e) {
+    $("loginMsg").textContent = e.message;
   }
 };
 
-window.logout = async () => {
-  await signOut(auth);
-};
-
-onAuthStateChanged(auth, async (user) => {
-  const message = document.getElementById("message");
-
-  if (user && user.email?.toLowerCase() === allowedEmail) {
-    document.getElementById("controls").style.display = "block";
-    document.getElementById("loginBtn").style.display = "none";
-    document.getElementById("logoutBtn").style.display = "inline-block";
-    message.textContent = "Authorized: " + user.email;
+onAuthStateChanged(auth, user => {
+  if (user && user.email === OWNER && user.emailVerified) {
+    $("login").style.display = "none";
+    $("panel").style.display = "block";
+    $("connection").textContent = "Signed in. Connecting to broadcast database...";
+    listen();
   } else {
-    document.getElementById("controls").style.display = "none";
-    document.getElementById("loginBtn").style.display = "inline-block";
-    document.getElementById("logoutBtn").style.display = "none";
-
-    if (user) {
-      await signOut(auth);
-      message.textContent = "Access denied. Use the authorized Google account.";
-    } else {
-      message.textContent = "Please sign in with your authorized Google account.";
-    }
+    $("login").style.display = "block";
+    $("panel").style.display = "none";
+    if (user) $("loginMsg").textContent = "This Google account is not authorized.";
   }
 });
 
-onValue(matchRef, (snapshot) => {
-  const d = snapshot.val() || {};
-  document.getElementById("teamA").value = d.teamA || "";
-  document.getElementById("teamB").value = d.teamB || "";
-  document.getElementById("scoreA").textContent = d.scoreA ?? 0;
-  document.getElementById("scoreB").textContent = d.scoreB ?? 0;
+function listen(){
+  onValue(root, snap => {
+    data = snap.val() || {};
+    $("connection").textContent = "● Connected to Firebase";
+    $("teamA").value = data.teamA || "";
+    $("teamB").value = data.teamB || "";
+    $("logoA").value = data.logoA || "";
+    $("logoB").value = data.logoB || "";
+    $("colorA").value = data.colorA || "#e63946";
+    $("colorB").value = data.colorB || "#2563eb";
+    $("scoreA").textContent = data.scoreA ?? 0;
+    $("scoreB").textContent = data.scoreB ?? 0;
+    $("tournament").value = data.tournament || "";
+    $("matchNo").value = data.matchNo || "";
+    $("venue").value = data.venue || "";
+    $("phase").value = data.phase || "PRE-MATCH";
+    $("announcement").value = data.announcement || "";
+    $("ticker").value = data.ticker || "";
+    $("lineup").value = data.lineup || "";
+    $("motm").value = data.motm || "";
+    $("showScore").checked = data.showScore !== false;
+    $("showEvents").checked = data.showEvents !== false;
+    $("showTicker").checked = data.showTicker !== false;
+    $("showLineup").checked = !!data.showLineup;
+    $("showMotm").checked = !!data.showMotm;
+    seconds = Number(data.clockSeconds || 0);
+    clockRunning = !!data.clockRunning;
+    renderClock();
+    ads = Array.isArray(data.ads) ? data.ads : [];
+    renderAds();
+    renderEvents();
+  });
+}
+
+window.saveMatchInfo = () => write({
+  tournament:$("tournament").value,
+  matchNo:$("matchNo").value,
+  venue:$("venue").value,
+  phase:$("phase").value
 });
 
-window.saveNames = async () => {
-  if (auth.currentUser?.email?.toLowerCase() !== allowedEmail) return;
+window.saveTeams = () => write({
+  teamA:$("teamA").value, teamB:$("teamB").value,
+  logoA:$("logoA").value, logoB:$("logoB").value,
+  colorA:$("colorA").value, colorB:$("colorB").value
+});
 
-  await update(matchRef, {
-    teamA: document.getElementById("teamA").value,
-    teamB: document.getElementById("teamB").value
-  });
+window.changeScore = async (key, amount) => {
+  const current = Number(data[key] || 0);
+  await write({[key]:Math.max(0,current+amount)});
 };
 
-window.changeScore = async (team, amount) => {
-  if (auth.currentUser?.email?.toLowerCase() !== allowedEmail) return;
-
-  const scoreRef = ref(db,"match/score" + team);
-
-  await runTransaction(scoreRef, (current) => {
-    return Math.max(0, (Number(current) || 0) + amount);
-  });
+window.resetScore = () => {
+  if(confirm("Reset both team scores to zero?")) write({scoreA:0,scoreB:0});
 };
+
+function renderClock(){
+  const m = Math.floor(seconds/60).toString().padStart(2,"0");
+  const s = (seconds%60).toString().padStart(2,"0");
+  $("clock").textContent = `${m}:${s}`;
+}
+async function persistClock(){ await write({clockSeconds:seconds,clockRunning}); }
+window.startClock = async () => {
+  if(clockTimer) clearInterval(clockTimer);
+  clockRunning = true;
+  await persistClock();
+  clockTimer = setInterval(async()=>{
+    if(!clockRunning) return;
+    seconds++;
+    renderClock();
+    await persistClock();
+  },1000);
+};
+window.pauseClock = async () => {
+  clockRunning = false;
+  if(clockTimer) clearInterval(clockTimer);
+  clockTimer = null;
+  await persistClock();
+};
+window.resetClock = async () => {
+  clockRunning = false;
+  if(clockTimer) clearInterval(clockTimer);
+  clockTimer = null;
+  seconds = 0;
+  renderClock();
+  await persistClock();
+};
+window.setClock = async () => {
+  const m = Math.max(0,Number($("setMinutes").value)||0);
+  const s = Math.min(59,Math.max(0,Number($("setSeconds").value)||0));
+  seconds = m*60+s;
+  renderClock();
+  await persistClock();
+};
+
+window.addEvent = async () => {
+  const event = {
+    type:$("eventType").value,
+    team:$("eventTeam").value,
+    player:$("eventPlayer").value,
+    minute:$("eventMinute").value,
+    createdAt:Date.now()
+  };
+  const list = Array.isArray(data.events) ? [...data.events] : [];
+  list.unshift(event);
+  await write({events:list.slice(0,30)});
+  $("eventPlayer").value = "";
+  $("eventMinute").value = "";
+};
+function renderEvents(){
+  const list = Array.isArray(data.events) ? data.events : [];
+  $("eventsList").innerHTML = list.map((e,i)=>
+    `<div class="status">${safe(e.minute)}' | ${safe(e.type)} | ${safe(e.team)} | ${safe(e.player)}
+    <button class="danger" onclick="deleteEvent(${i})">Delete</button></div>`
+  ).join("");
+}
+window.deleteEvent = async i => {
+  const list = Array.isArray(data.events) ? [...data.events] : [];
+  list.splice(i,1);
+  await write({events:list});
+};
+
+window.saveAnnouncement = () => write({announcement:$("announcement").value});
+window.clearAnnouncement = () => { $("announcement").value=""; write({announcement:""}); };
+window.saveTicker = () => write({ticker:$("ticker").value});
+
+window.addAd = async () => {
+  const url = $("adUrl").value.trim();
+  if(!url.startsWith("https://")) return alert("Please enter a public HTTPS media URL.");
+  const list = [...ads,{
+    name:$("adName").value,
+    type:$("adType").value,
+    placement:$("adPlacement").value,
+    duration:Math.max(3,Number($("adDuration").value)||10),
+    url
+  }];
+  await write({ads:list});
+  $("adUrl").value="";
+  $("adName").value="";
+};
+function renderAds(){
+  $("adsList").innerHTML = ads.map((a,i)=>
+    `<div class="status">${safe(a.name)} | ${safe(a.placement)} | ${safe(a.type)} | ${safe(a.duration)} sec
+    <button class="danger" onclick="deleteAd(${i})">Delete</button></div>`
+  ).join("");
+}
+window.deleteAd = async i => {
+  const list=[...ads]; list.splice(i,1); await write({ads:list});
+};
+window.showNextAd = async () => {
+  if(!ads.length) return alert("Add an advertisement first.");
+  const current = Number(data.adIndex || -1);
+  const next = (current+1)%ads.length;
+  const ad = ads[next];
+  await write({adIndex:next,adDisplay:{...ad,active:true,startedAt:Date.now()}});
+};
+window.hideAd = () => write({adDisplay:{active:false}});
+
+window.saveLineup = () => write({lineup:$("lineup").value,showLineup:true});
+window.saveMotm = () => write({motm:$("motm").value,showMotm:true});
+window.saveVisibility = () => write({
+  showScore:$("showScore").checked,
+  showEvents:$("showEvents").checked,
+  showTicker:$("showTicker").checked,
+  showLineup:$("showLineup").checked,
+  showMotm:$("showMotm").checked
+});
+
+window.logout = () => signOut(auth);
+
+function safe(v){
+  return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 </script>
 </body>
 </html>
