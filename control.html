@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VSD Football Scoreboard Control</title>
+<style>
+body{font-family:Arial;background:#101820;color:white;padding:20px;text-align:center}
+h1{color:#f5c542}
+.panel{max-width:500px;margin:20px auto;background:#1d2935;padding:20px;border-radius:14px}
+input,button{padding:13px;margin:6px;border:0;border-radius:7px;font-size:16px}
+input{width:80%;box-sizing:border-box}
+button{background:#f5c542;font-weight:bold;cursor:pointer}
+.score{font-size:55px;font-weight:bold;margin:15px}
+</style>
+</head>
+<body>
+<h1>VSD FOOTBALL LIVE</h1>
+<div class="panel">
+<h2>TEAM A</h2>
+<input id="teamA" placeholder="Team A Name">
+<div class="score" id="scoreA">0</div>
+<button onclick="changeScore('A',1)">+ GOAL</button>
+<button onclick="changeScore('A',-1)">- GOAL</button>
+</div>
+<div class="panel">
+<h2>TEAM B</h2>
+<input id="teamB" placeholder="Team B Name">
+<div class="score" id="scoreB">0</div>
+<button onclick="changeScore('B',1)">+ GOAL</button>
+<button onclick="changeScore('B',-1)">- GOAL</button>
+</div>
+<div class="panel">
+<button onclick="saveNames()">SAVE TEAM NAMES</button>
+</div>
+
+<script type="module">
+import { db } from "./firebase-config.js";
+import { ref, onValue, update } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const matchRef = ref(db,"match");
+
+onValue(matchRef,(snapshot)=>{
+ const d=snapshot.val() || {};
+ document.getElementById("teamA").value=d.teamA || "";
+ document.getElementById("teamB").value=d.teamB || "";
+ document.getElementById("scoreA").textContent=d.scoreA ?? 0;
+ document.getElementById("scoreB").textContent=d.scoreB ?? 0;
+});
+
+window.saveNames=()=>{
+ update(matchRef,{
+ teamA:document.getElementById("teamA").value,
+ teamB:document.getElementById("teamB").value
+ });
+};
+
+window.changeScore=(team,amount)=>{
+ const scoreRef=ref(db,"match/score"+team);
+ onValue(scoreRef,(s)=>{
+  const current=s.val() ?? 0;
+  update(matchRef,{["score"+team]:Math.max(0,current+amount)});
+ },{onlyOnce:true});
+};
+</script>
+</body>
+</html>
