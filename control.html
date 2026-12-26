@@ -1,366 +1,526 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VSD Football Broadcast Control</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif;padding:18px}
-h1{color:#f5c542;margin:0 0 8px}
-h2{font-size:18px;color:#f5c542;border-bottom:1px solid #344054;padding-bottom:8px}
-small{color:#aab4c5}
-.card{background:#172235;border:1px solid #344054;border-radius:12px;padding:16px;margin:14px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-input,select,textarea{width:100%;padding:11px;margin:5px 0 12px;background:#0b1220;color:white;border:1px solid #475467;border-radius:7px}
-button{padding:11px 15px;border:0;border-radius:7px;background:#f5c542;color:#111;font-weight:bold;cursor:pointer;margin:4px}
-button.secondary{background:#344054;color:white}
-button.danger{background:#c0392b;color:white}
-label{font-size:13px;color:#cbd5e1}
-.score{font-size:30px;font-weight:bold;text-align:center;margin:8px}
-.status{padding:9px;background:#0b1220;border-radius:7px;margin-top:10px}
-#login{max-width:420px;margin:70px auto;text-align:center}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VSD ENTERTAINMENTS – Control Panel</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --border: #25324d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --ok: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+      background: #080c14;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .pill { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #1e293b; }
+    .container {
+      max-width: 1280px;
+      margin: 16px auto;
+      padding: 0 14px 48px;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d1424;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); font-weight: 700; }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    label.inline { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--text);
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-gap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); }
+    .btn-ok { background: var(--ok); }
+    .btn-danger { background: var(--danger); }
+    .btn-warn { background: var(--warn); }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); }
+    .graphics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .graphic-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #0e1626; }
+    .history-box { margin-top: 12px; }
+    .history-box ul, .profile-list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+    .history-box li, .profile-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #0a101d;
+      font-size: 13px;
+    }
+  </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>VSD ENTERTAINMENTS</strong>
+      <span id="sync-status" class="pill">Syncing…</span>
+    </div>
+    <div class="row-gap">
+      <a class="btn btn-ghost" href="./overlay.html" target="_blank" rel="noopener">Open Overlay</a>
+      <button id="master-toggle" class="btn btn-primary" type="button">MASTER GRAPHICS: ON</button>
+    </div>
+  </header>
 
-<div id="login" class="card">
-<h1>VSD FOOTBALL</h1>
-<h2>Broadcast Control Login</h2>
-<p>Sign in with your authorized Google account.</p>
-<button id="loginBtn">Sign in with Google</button>
-<p id="loginMsg"></p>
-</div>
+  <main class="container">
+    <section class="card">
+      <h2>1. Game Mode Selector</h2>
+      <div id="game-selector" class="chip-grid"></div>
+    </section>
 
-<main id="panel" style="display:none">
-<h1>VSD FOOTBALL BROADCAST SYSTEM</h1>
-<small>Live Match Control Panel</small>
-<div class="status" id="connection">Connecting to Firebase...</div>
+    <section class="card">
+      <div class="row-between">
+        <h2>2. Live Match Controls (<span id="active-game-label">Football</span>)</h2>
+        <button id="btn-undo" class="btn btn-warn" type="button">Undo Event</button>
+      </div>
+      <div id="game-controls"></div>
+      <div class="history-box">
+        <h3>Event History</h3>
+        <ul id="event-history"></ul>
+      </div>
+    </section>
 
-<section class="card">
-<h2>Match Information</h2>
-<div class="grid">
-<div><label>Tournament Name</label><input id="tournament" placeholder="Tournament name"></div>
-<div><label>Match Number</label><input id="matchNo" placeholder="Match number"></div>
-<div><label>Venue</label><input id="venue" placeholder="Ground / Venue"></div>
-<div><label>Match Phase</label>
-<select id="phase">
-<option>PRE-MATCH</option><option>1ST HALF</option><option>HALF TIME</option><option>2ND HALF</option><option>EXTRA TIME</option><option>PENALTY SHOOTOUT</option><option>FULL TIME</option>
-</select></div>
-</div>
-<button onclick="saveMatchInfo()">Save Match Information</button>
-</section>
+    <section class="card grid-2">
+      <div>
+        <h2>3. Permanent Commentators</h2>
+        <label>Commentator 1 <input id="comm1-input" type="text" maxlength="40" /></label>
+        <label>Commentator 2 <input id="comm2-input" type="text" maxlength="40" /></label>
+        <button id="save-comm-btn" class="btn btn-primary" type="button">Update Commentators</button>
+      </div>
+      <div>
+        <h2>4. VSD Branding & Watermark</h2>
+        <label>Brand Name <input id="brand-name-input" type="text" maxlength="40" /></label>
+        <label class="inline"><input id="brand-sb-check" type="checkbox" /> Centered on Scoreboard</label>
+        <label class="inline"><input id="brand-yt-check" type="checkbox" /> YouTube Play Icon</label>
+        <label>Corner Logo Upload <input id="corner-logo-file" type="file" accept="image/*" /></label>
+        <button id="save-brand-btn" class="btn btn-primary" type="button">Save Branding</button>
+      </div>
+    </section>
 
-<section class="card">
-<h2>Team & Score Control</h2>
-<div class="grid">
-<div>
-<label>Team A Name</label><input id="teamA" placeholder="Home team">
-<label>Team A Logo URL</label><input id="logoA" placeholder="https://...">
-<label>Team A Colour</label><input id="colorA" type="color" value="#e63946">
-<div class="score" id="scoreA">0</div>
-<button onclick="changeScore('scoreA',1)">+ Goal</button>
-<button class="secondary" onclick="changeScore('scoreA',-1)">− Goal</button>
-</div>
-<div>
-<label>Team B Name</label><input id="teamB" placeholder="Away team">
-<label>Team B Logo URL</label><input id="logoB" placeholder="https://...">
-<label>Team B Colour</label><input id="colorB" type="color" value="#2563eb">
-<div class="score" id="scoreB">0</div>
-<button onclick="changeScore('scoreB',1)">+ Goal</button>
-<button class="secondary" onclick="changeScore('scoreB',-1)">− Goal</button>
-</div>
-</div>
-<button onclick="saveTeams()">Save Team Details</button>
-<button class="danger" onclick="resetScore()">Reset Score</button>
-</section>
+    <section class="card">
+      <h2>5. Graphics Control Manager</h2>
+      <div id="graphics-manager" class="graphics-grid"></div>
+    </section>
 
-<section class="card">
-<h2>Match Timer</h2>
-<div class="score" id="clock">00:00</div>
-<button onclick="startClock()">START</button>
-<button class="secondary" onclick="pauseClock()">PAUSE</button>
-<button class="secondary" onclick="resetClock()">RESET</button>
-<div class="grid">
-<div><label>Set Minutes</label><input id="setMinutes" type="number" min="0" value="0"></div>
-<div><label>Set Seconds</label><input id="setSeconds" type="number" min="0" max="59" value="0"></div>
-</div>
-<button onclick="setClock()">Set Match Time</button>
-</section>
+    <section class="card grid-2">
+      <div>
+        <h2>6. Ads & Announcements</h2>
+        <label>Sponsor Name <input id="sponsor-name-input" type="text" /></label>
+        <label>Sponsor Image Upload <input id="sponsor-img-file" type="file" accept="image/*" /></label>
+        <label class="inline"><input id="sponsor-active-check" type="checkbox" /> Show Sponsor Ad</label>
+        <label>Lower-Third Text <input id="lower-third-input" type="text" /></label>
+        <label class="inline"><input id="lower-third-check" type="checkbox" /> Show Lower-Third</label>
+        <label>Bottom Ticker Text <input id="ticker-input" type="text" /></label>
+        <label class="inline"><input id="ticker-check" type="checkbox" /> Show Ticker</label>
+        <label>Custom Message <input id="custom-msg-input" type="text" /></label>
+        <label class="inline"><input id="custom-msg-check" type="checkbox" /> Show Custom Message</label>
+        <label>Next Match Text <input id="next-match-input" type="text" /></label>
+        <label class="inline"><input id="next-match-check" type="checkbox" /> Show Next Match</label>
+        <button id="save-ads-btn" class="btn btn-primary" type="button">Push Ads & Announcements</button>
+      </div>
 
-<section class="card">
-<h2>Match Events</h2>
-<div class="grid">
-<div><label>Event Type</label>
-<select id="eventType">
-<option>GOAL</option><option>YELLOW CARD</option><option>RED CARD</option><option>SUBSTITUTION</option><option>OWN GOAL</option>
-</select></div>
-<div><label>Team</label><select id="eventTeam"><option>Team A</option><option>Team B</option></select></div>
-<div><label>Player Name</label><input id="eventPlayer" placeholder="Player name"></div>
-<div><label>Minute</label><input id="eventMinute" placeholder="e.g. 45"></div>
-</div>
-<button onclick="addEvent()">Add Match Event</button>
-<div id="eventsList"></div>
-</section>
+      <div>
+        <h2>7. Match Profiles (Per Game)</h2>
+        <div class="row-gap">
+          <input id="profile-name-input" type="text" placeholder="e.g. Semi Final Preset" />
+          <button id="save-profile-btn" class="btn btn-primary" type="button">Save Profile</button>
+        </div>
+        <ul id="profile-list" class="profile-list"></ul>
+      </div>
+    </section>
+  </main>
 
-<section class="card">
-<h2>Announcements & Ticker</h2>
-<label>Live Announcement</label>
-<textarea id="announcement" rows="2" placeholder="Type announcement..."></textarea>
-<button onclick="saveAnnouncement()">Show Announcement</button>
-<button class="secondary" onclick="clearAnnouncement()">Clear Announcement</button>
-<label>Scrolling Ticker Text</label>
-<input id="ticker" placeholder="Enter scrolling ticker message">
-<button onclick="saveTicker()">Update Ticker</button>
-</section>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
 
-<section class="card">
-<h2>Advertisement Manager</h2>
-<div class="grid">
-<div><label>Advertiser / Sponsor Name</label><input id="adName" placeholder="Sponsor name"></div>
-<div><label>Ad Type</label><select id="adType"><option value="image">Image</option><option value="video">Video</option></select></div>
-<div><label>Ad Display</label><select id="adPlacement"><option value="banner">Banner</option><option value="full">Full Screen</option></select></div>
-<div><label>Duration (seconds)</label><input id="adDuration" type="number" min="3" value="10"></div>
-</div>
-<label>Public HTTPS Image / Video URL</label>
-<input id="adUrl" placeholder="https://example.com/ad.jpg">
-<button onclick="addAd()">Add Advertisement</button>
-<button class="secondary" onclick="showNextAd()">Show Next Ad</button>
-<button class="danger" onclick="hideAd()">Hide Advertisement</button>
-<div id="adsList"></div>
-<small>Use direct public HTTPS media links. Files are not uploaded to Firebase by this panel.</small>
-</section>
+    // PASTE YOUR EXISTING FIREBASE WEB APP CONFIG HERE:
+    const FIREBASE_CONFIG = {
+      apiKey: "PASTE_YOUR_EXISTING_API_KEY",
+      authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://PASTE_YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "PASTE_YOUR_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
+    };
 
-<section class="card">
-<h2>Player & Broadcast Graphics</h2>
-<div class="grid">
-<div><label>Lineup / Player Information</label><textarea id="lineup" rows="3" placeholder="Enter lineup or player details"></textarea><button onclick="saveLineup()">Show Lineup</button></div>
-<div><label>Man of the Match</label><input id="motm" placeholder="Player name"><button onclick="saveMotm()">Show Man of the Match</button></div>
-</div>
-<label><input id="showScore" type="checkbox" checked style="width:auto"> Show Scoreboard</label><br>
-<label><input id="showEvents" type="checkbox" checked style="width:auto"> Show Match Events</label><br>
-<label><input id="showTicker" type="checkbox" checked style="width:auto"> Show Ticker</label><br>
-<label><input id="showLineup" type="checkbox" style="width:auto"> Show Lineup</label><br>
-<label><input id="showMotm" type="checkbox" style="width:auto"> Show Man of the Match</label><br>
-<button onclick="saveVisibility()">Save Graphics Visibility</button>
-</section>
+    const CACHE_KEY = "vsd_broadcast_cache_v1";
+    const ROOT_PATH = "vsd_broadcast";
 
-<button class="danger" onclick="logout()">Sign Out</button>
-</main>
+    const GAME_MODES = [
+      { id: "football", label: "Football" },
+      { id: "cricket", label: "Cricket" },
+      { id: "kabaddi", label: "Kabaddi" },
+      { id: "volleyball", label: "Volleyball" },
+      { id: "basketball", label: "Basketball" },
+      { id: "badminton", label: "Badminton" },
+      { id: "hockey", label: "Hockey" },
+      { id: "esports", label: "Esports / Gaming" },
+      { id: "general", label: "General Event" },
+      { id: "custom", label: "Custom Mode" }
+    ];
 
-<script type="module">
-import { signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut }
-from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { ref, onValue, update, get }
-from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-import { auth, db } from "./firebase-config.js";
+    const GRAPHIC_KEYS = [
+      { id: "scoreboard", label: "Main Scoreboard" },
+      { id: "commentators", label: "Commentators Bar" },
+      { id: "watermark", label: "Scrolling Watermark" },
+      { id: "cornerLogo", label: "Corner Brand Logo" },
+      { id: "eventBanner", label: "Event Alert / Goal / Card" },
+      { id: "lineupStats", label: "Lineup & Match Stats" },
+      { id: "sponsorAd", label: "Sponsor Advertisement" },
+      { id: "lowerThird", label: "Lower-Third Announcement" },
+      { id: "ticker", label: "Bottom Scrolling Ticker" },
+      { id: "nextMatch", label: "Next Match Promo" }
+    ];
 
-const OWNER = "virenderofficialyt@gmail.com";
-const root = ref(db, "broadcast");
-let data = {};
-let seconds = 0;
-let clockRunning = false;
-let clockTimer = null;
-let ads = [];
+    const clamp = (v, min, max, fb) => Number.isNaN(Number(v)) ? fb : Math.min(max, Math.max(min, Number(v)));
+    const sanitize = (v, n = 140) => String(v ?? "").replace(/[<>]/g, "").slice(0, n);
 
-const $ = id => document.getElementById(id);
-const write = patch => update(root, patch);
+    function defaultGraphic(id) {
+      const presets = {
+        scoreboard:   { enabled: true,  opacity: 96, bgColor: "#0b1220", textColor: "#ffffff", scale: 1, x: 0, y: 0, transparentBg: false },
+        commentators: { enabled: true,  opacity: 92, bgColor: "#0f172a", textColor: "#f8fafc", scale: 1, x: 0, y: 0, transparentBg: false },
+        watermark:    { enabled: true,  opacity: 14, bgColor: "#000000", textColor: "#ffffff", scale: 1, x: 0, y: 0, transparentBg: true },
+        cornerLogo:   { enabled: true,  opacity: 95, bgColor: "#0b1220", textColor: "#ffffff", scale: 1, x: 0, y: 0, transparentBg: true },
+        eventBanner:  { enabled: false, opacity: 98, bgColor: "#111827", textColor: "#ffffff", scale: 1, x: 0, y: 0, transparentBg: false },
+        lineupStats:  { enabled: false, opacity: 94, bgColor: "#0b1220", textColor: "#f8fafc", scale: 1, x: 0, y: 0, transparentBg: false },
+        sponsorAd:    { enabled: false, opacity: 96, bgColor: "#090d16", textColor: "#ffffff", scale: 1, x: 0, y: 0, transparentBg: false },
+        lowerThird:   { enabled: false, opacity: 95, bgColor: "#1d4ed8", textColor: "#ffffff", scale: 1, x: 0, y: 0, transparentBg: false },
+        ticker:       { enabled: true,  opacity: 94, bgColor: "#050811", textColor: "#e2e8f0", scale: 1, x: 0, y: 0, transparentBg: false },
+        nextMatch:    { enabled: false, opacity: 95, bgColor: "#0f172a", textColor: "#ffffff", scale: 1, x: 0, y: 0, transparentBg: false }
+      };
+      return { ...(presets[id] || presets.scoreboard) };
+    }
 
-$("loginBtn").onclick = async () => {
-  $("loginMsg").textContent = "Signing in...";
-  try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
-  } catch(e) {
-    $("loginMsg").textContent = e.message;
-  }
-};
+    function defaultMatch(gameId) {
+      const base = { history: [], activeAlert: null, showStats: false };
+      if (gameId === "football") {
+        return {
+          ...base, live: true, period: "First Half", clockSeconds: 0, clockRunning: false, addedTime: 0, penaltyActive: false,
+          teamA: { name: "HOME FC", short: "HOM", score: 0, jerseyColor: "#e11d48", fouls: 0, corners: 0, yellowCards: 0, redCards: 0, lineup: "GK: Silva, DF: Ramos, MF: Rodri, FW: Kane", penalties: [null, null, null, null, null] },
+          teamB: { name: "AWAY UTD", short: "AWY", score: 0, jerseyColor: "#2563eb", fouls: 0, corners: 0, yellowCards: 0, redCards: 0, lineup: "GK: Neuer, DF: Stones, MF: Rice, FW: Haaland", penalties: [null, null, null, null, null] }
+        };
+      }
+      if (gameId === "cricket") return { ...base, innings: "1st Innings", battingTeam: "India", runs: 0, wickets: 0, overs: "0.0", extras: 0, striker: "Batter 1 (0*)", nonStriker: "Batter 2 (0*)", bowler: "Bowler 1 (0-0)", partnership: "0 (0)" };
+      if (gameId === "custom") return { ...base, title: "CUSTOM", labelA: "SIDE A", valueA: "0", colorA: "#16a34a", labelB: "SIDE B", valueB: "0", colorB: "#0284c7", timerText: "00:00", extraFieldLabel: "STATUS", extraFieldValue: "LIVE" };
+      return { ...base, status: "Live", teamA: { name: "TEAM A", score: 0, points: 0 }, teamB: { name: "TEAM B", score: 0, points: 0 } };
+    }
 
-onAuthStateChanged(auth, user => {
-  if (user && user.email === OWNER && user.emailVerified) {
-    $("login").style.display = "none";
-    $("panel").style.display = "block";
-    $("connection").textContent = "Signed in. Connecting to broadcast database...";
-    listen();
-  } else {
-    $("login").style.display = "block";
-    $("panel").style.display = "none";
-    if (user) $("loginMsg").textContent = "This Google account is not authorized.";
-  }
-});
+    function initialState() {
+      const graphics = {};
+      GRAPHIC_KEYS.forEach((k) => { graphics[k.id] = defaultGraphic(k.id); });
+      const matches = {};
+      GAME_MODES.forEach((m) => { matches[m.id] = { state: defaultMatch(m.id), profiles: {} }; });
+      return {
+        activeGame: "football",
+        masterGraphicsOn: true,
+        global: {
+          branding: { brandName: "VSD ENTERTAINMENTS", showBrandOnScoreboard: true, showYoutubeIcon: true, cornerLogoDataUrl: "" },
+          commentators: { comm1: "Commentator 1", comm2: "Commentator 2" },
+          ads: { sponsorActive: false, sponsorName: "VSD Partner", sponsorImageDataUrl: "", lowerThirdActive: false, lowerThirdText: "Live Coverage by VSD ENTERTAINMENTS", tickerActive: true, tickerText: "VSD ENTERTAINMENTS • LIVE BROADCAST", customActive: false, customMessage: "", nextMatchActive: false, nextMatchText: "Up Next: Championship" },
+          graphics
+        },
+        matches,
+        meta: { updatedAt: Date.now() }
+      };
+    }
 
-function listen(){
-  onValue(root, snap => {
-    data = snap.val() || {};
-    $("connection").textContent = "● Connected to Firebase";
-    $("teamA").value = data.teamA || "";
-    $("teamB").value = data.teamB || "";
-    $("logoA").value = data.logoA || "";
-    $("logoB").value = data.logoB || "";
-    $("colorA").value = data.colorA || "#e63946";
-    $("colorB").value = data.colorB || "#2563eb";
-    $("scoreA").textContent = data.scoreA ?? 0;
-    $("scoreB").textContent = data.scoreB ?? 0;
-    $("tournament").value = data.tournament || "";
-    $("matchNo").value = data.matchNo || "";
-    $("venue").value = data.venue || "";
-    $("phase").value = data.phase || "PRE-MATCH";
-    $("announcement").value = data.announcement || "";
-    $("ticker").value = data.ticker || "";
-    $("lineup").value = data.lineup || "";
-    $("motm").value = data.motm || "";
-    $("showScore").checked = data.showScore !== false;
-    $("showEvents").checked = data.showEvents !== false;
-    $("showTicker").checked = data.showTicker !== false;
-    $("showLineup").checked = !!data.showLineup;
-    $("showMotm").checked = !!data.showMotm;
-    seconds = Number(data.clockSeconds || 0);
-    clockRunning = !!data.clockRunning;
-    renderClock();
-    ads = Array.isArray(data.ads) ? data.ads : [];
-    renderAds();
-    renderEvents();
-  });
-}
+    let db = null, connected = false, currentRoot = null, pendingCorner = null, pendingSponsor = null;
+    const configured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("PASTE_") && FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.databaseURL.startsWith("PASTE_");
+    if (configured) {
+      db = getDatabase(initializeApp(FIREBASE_CONFIG));
+      onValue(ref(db, ".info/connected"), (s) => { connected = Boolean(s.val()); updateStatus(); });
+    }
 
-window.saveMatchInfo = () => write({
-  tournament:$("tournament").value,
-  matchNo:$("matchNo").value,
-  venue:$("venue").value,
-  phase:$("phase").value
-});
+    const readCache = () => { try { return { ...initialState(), ...JSON.parse(localStorage.getItem(CACHE_KEY) || "{}") }; } catch { return initialState(); } };
+    const writeCache = (s) => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(s)); } catch {} };
+    const setByPath = (o, p, v) => { const a = p.split("/"); let c = o; for (let i = 0; i < a.length - 1; i++) { c[a[i]] = c[a[i]] || {}; c = c[a[i]]; } c[a.at(-1)] = v; };
+    const updateStatus = () => { document.getElementById("sync-status").textContent = connected ? "RTDB Live" : "Local / Offline Cache"; };
 
-window.saveTeams = () => write({
-  teamA:$("teamA").value, teamB:$("teamB").value,
-  logoA:$("logoA").value, logoB:$("logoB").value,
-  colorA:$("colorA").value, colorB:$("colorB").value
-});
+    async function patchPath(path, value) {
+      const cache = readCache();
+      setByPath(cache, path, value);
+      writeCache(cache);
+      if (db) await update(ref(db, ROOT_PATH), { [path]: value, "meta/updatedAt": Date.now() });
+    }
 
-window.changeScore = async (key, amount) => {
-  const current = Number(data[key] || 0);
-  await write({[key]:Math.max(0,current+amount)});
-};
+    async function mutateMatch(mutator, label) {
+      const gameId = currentRoot.activeGame;
+      const prev = structuredClone(currentRoot.matches[gameId].state);
+      const next = structuredClone(prev);
+      mutator(next);
+      if (label) next.history = [{ id: Date.now(), label, snapshot: prev }, ...(prev.history || [])].slice(0, 30);
+      await patchPath(`matches/${gameId}/state`, next);
+    }
 
-window.resetScore = () => {
-  if(confirm("Reset both team scores to zero?")) write({scoreA:0,scoreB:0});
-};
+    const readImg = (inp) => new Promise((res, rej) => {
+      const f = inp.files?.[0];
+      if (!f) return res(null);
+      if (f.size > 450000) return rej(new Error("Image must be under 450KB."));
+      const r = new FileReader();
+      r.onload = () => res(String(r.result));
+      r.onerror = rej;
+      r.readAsDataURL(f);
+    });
 
-function renderClock(){
-  const m = Math.floor(seconds/60).toString().padStart(2,"0");
-  const s = (seconds%60).toString().padStart(2,"0");
-  $("clock").textContent = `${m}:${s}`;
-}
-async function persistClock(){ await write({clockSeconds:seconds,clockRunning}); }
-window.startClock = async () => {
-  if(clockTimer) clearInterval(clockTimer);
-  clockRunning = true;
-  await persistClock();
-  clockTimer = setInterval(async()=>{
-    if(!clockRunning) return;
-    seconds++;
-    renderClock();
-    await persistClock();
-  },1000);
-};
-window.pauseClock = async () => {
-  clockRunning = false;
-  if(clockTimer) clearInterval(clockTimer);
-  clockTimer = null;
-  await persistClock();
-};
-window.resetClock = async () => {
-  clockRunning = false;
-  if(clockTimer) clearInterval(clockTimer);
-  clockTimer = null;
-  seconds = 0;
-  renderClock();
-  await persistClock();
-};
-window.setClock = async () => {
-  const m = Math.max(0,Number($("setMinutes").value)||0);
-  const s = Math.min(59,Math.max(0,Number($("setSeconds").value)||0));
-  seconds = m*60+s;
-  renderClock();
-  await persistClock();
-};
+    function render(root) {
+      currentRoot = { ...initialState(), ...(root || {}) };
+      updateStatus();
 
-window.addEvent = async () => {
-  const event = {
-    type:$("eventType").value,
-    team:$("eventTeam").value,
-    player:$("eventPlayer").value,
-    minute:$("eventMinute").value,
-    createdAt:Date.now()
-  };
-  const list = Array.isArray(data.events) ? [...data.events] : [];
-  list.unshift(event);
-  await write({events:list.slice(0,30)});
-  $("eventPlayer").value = "";
-  $("eventMinute").value = "";
-};
-function renderEvents(){
-  const list = Array.isArray(data.events) ? data.events : [];
-  $("eventsList").innerHTML = list.map((e,i)=>
-    `<div class="status">${safe(e.minute)}' | ${safe(e.type)} | ${safe(e.team)} | ${safe(e.player)}
-    <button class="danger" onclick="deleteEvent(${i})">Delete</button></div>`
-  ).join("");
-}
-window.deleteEvent = async i => {
-  const list = Array.isArray(data.events) ? [...data.events] : [];
-  list.splice(i,1);
-  await write({events:list});
-};
+      const gs = document.getElementById("game-selector");
+      gs.innerHTML = "";
+      GAME_MODES.forEach((m) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `chip ${currentRoot.activeGame === m.id ? "active" : ""}`;
+        b.textContent = m.label;
+        b.onclick = () => patchPath("activeGame", m.id);
+        gs.appendChild(b);
+      });
+      document.getElementById("active-game-label").textContent = GAME_MODES.find((m) => m.id === currentRoot.activeGame)?.label || currentRoot.activeGame;
 
-window.saveAnnouncement = () => write({announcement:$("announcement").value});
-window.clearAnnouncement = () => { $("announcement").value=""; write({announcement:""}); };
-window.saveTicker = () => write({ticker:$("ticker").value});
+      const gameId = currentRoot.activeGame;
+      const ms = currentRoot.matches[gameId].state;
+      const gc = document.getElementById("game-controls");
+      if (gameId === "football") {
+        gc.innerHTML = `
+          <div class="grid-2">
+            <div>
+              <label>Home <input id="fb-a" value="${sanitize(ms.teamA.name, 24)}" /></label>
+              <div class="row-gap">
+                <input id="fb-ca" type="color" value="${ms.teamA.jerseyColor}" />
+                <button class="btn btn-ok" data-a="goalA">+1 Goal A</button>
+                <button class="btn btn-warn" data-a="ycA">YC A</button>
+                <button class="btn btn-danger" data-a="rcA">RC A</button>
+                <button class="btn btn-ghost" data-a="foulA">+Foul A</button>
+                <button class="btn btn-ghost" data-a="cornerA">+Corner A</button>
+              </div>
+            </div>
+            <div>
+              <label>Away <input id="fb-b" value="${sanitize(ms.teamB.name, 24)}" /></label>
+              <div class="row-gap">
+                <input id="fb-cb" type="color" value="${ms.teamB.jerseyColor}" />
+                <button class="btn btn-ok" data-a="goalB">+1 Goal B</button>
+                <button class="btn btn-warn" data-a="ycB">YC B</button>
+                <button class="btn btn-danger" data-a="rcB">RC B</button>
+                <button class="btn btn-ghost" data-a="foulB">+Foul B</button>
+                <button class="btn btn-ghost" data-a="cornerB">+Corner B</button>
+              </div>
+            </div>
+          </div>
+          <div class="row-gap" style="margin-top:10px;">
+            <select id="fb-per">${["First Half", "Half Time", "Second Half", "Extra Time", "Full Time"].map((p) => `<option ${ms.period === p ? "selected" : ""}>${p}</option>`).join("")}</select>
+            <input id="fb-add" type="number" min="0" max="20" value="${ms.addedTime || 0}" style="width:90px" />
+            <button class="btn btn-primary" data-a="clock">${ms.clockRunning ? "Pause Clock" : "Start Clock"}</button>
+            <button class="btn btn-ghost" data-a="reset">Reset 00:00</button>
+            <button class="btn btn-primary" id="fb-apply">Apply Teams & Clock</button>
+          </div>`;
+        gc.querySelector("#fb-apply").onclick = () => mutateMatch((s) => {
+          s.teamA.name = sanitize(gc.querySelector("#fb-a").value, 24);
+          s.teamB.name = sanitize(gc.querySelector("#fb-b").value, 24);
+          s.teamA.jerseyColor = gc.querySelector("#fb-ca").value;
+          s.teamB.jerseyColor = gc.querySelector("#fb-cb").value;
+          s.period = gc.querySelector("#fb-per").value;
+          s.addedTime = clamp(gc.querySelector("#fb-add").value, 0, 20, 0);
+        }, "Updated teams");
+        gc.querySelectorAll("[data-a]").forEach((btn) => btn.onclick = () => mutateMatch((s) => {
+          const a = btn.dataset.a;
+          if (a === "goalA") { s.teamA.score++; s.activeAlert = `GOAL! ${s.teamA.name}`; patchPath("global/graphics/eventBanner/enabled", true); }
+          if (a === "goalB") { s.teamB.score++; s.activeAlert = `GOAL! ${s.teamB.name}`; patchPath("global/graphics/eventBanner/enabled", true); }
+          if (a === "ycA") s.teamA.yellowCards++;
+          if (a === "ycB") s.teamB.yellowCards++;
+          if (a === "rcA") s.teamA.redCards++;
+          if (a === "rcB") s.teamB.redCards++;
+          if (a === "foulA") s.teamA.fouls++;
+          if (a === "foulB") s.teamB.fouls++;
+          if (a === "cornerA") s.teamA.corners++;
+          if (a === "cornerB") s.teamB.corners++;
+          if (a === "clock") s.clockRunning = !s.clockRunning;
+          if (a === "reset") { s.clockRunning = false; s.clockSeconds = 0; }
+        }, btn.dataset.a));
+      } else {
+        const fields = Object.entries(ms).filter(([k]) => !["history", "activeAlert", "showStats"].includes(k));
+        gc.innerHTML = fields.map(([k, v]) => `<label>${k}<input data-k="${k}" value="${sanitize(typeof v === "object" ? JSON.stringify(v) : v, 200)}" /></label>`).join("") + `<button class="btn btn-primary" id="gen-save">Push Update</button>`;
+        gc.querySelector("#gen-save").onclick = () => mutateMatch((s) => gc.querySelectorAll("[data-k]").forEach((i) => {
+          const k = i.dataset.k;
+          if (typeof s[k] === "number") s[k] = Number(i.value) || 0;
+          else if (typeof s[k] === "object" && s[k]) try { s[k] = JSON.parse(i.value); } catch {}
+          else s[k] = i.value;
+        }), `Updated ${gameId}`);
+      }
 
-window.addAd = async () => {
-  const url = $("adUrl").value.trim();
-  if(!url.startsWith("https://")) return alert("Please enter a public HTTPS media URL.");
-  const list = [...ads,{
-    name:$("adName").value,
-    type:$("adType").value,
-    placement:$("adPlacement").value,
-    duration:Math.max(3,Number($("adDuration").value)||10),
-    url
-  }];
-  await write({ads:list});
-  $("adUrl").value="";
-  $("adName").value="";
-};
-function renderAds(){
-  $("adsList").innerHTML = ads.map((a,i)=>
-    `<div class="status">${safe(a.name)} | ${safe(a.placement)} | ${safe(a.type)} | ${safe(a.duration)} sec
-    <button class="danger" onclick="deleteAd(${i})">Delete</button></div>`
-  ).join("");
-}
-window.deleteAd = async i => {
-  const list=[...ads]; list.splice(i,1); await write({ads:list});
-};
-window.showNextAd = async () => {
-  if(!ads.length) return alert("Add an advertisement first.");
-  const current = Number(data.adIndex || -1);
-  const next = (current+1)%ads.length;
-  const ad = ads[next];
-  await write({adIndex:next,adDisplay:{...ad,active:true,startedAt:Date.now()}});
-};
-window.hideAd = () => write({adDisplay:{active:false}});
+      document.getElementById("event-history").innerHTML = (ms.history || []).slice(0, 10).map((h) => `<li><span>${sanitize(h.label, 50)}</span><small>${new Date(h.id).toLocaleTimeString()}</small></li>`).join("");
 
-window.saveLineup = () => write({lineup:$("lineup").value,showLineup:true});
-window.saveMotm = () => write({motm:$("motm").value,showMotm:true});
-window.saveVisibility = () => write({
-  showScore:$("showScore").checked,
-  showEvents:$("showEvents").checked,
-  showTicker:$("showTicker").checked,
-  showLineup:$("showLineup").checked,
-  showMotm:$("showMotm").checked
-});
+      const gm = document.getElementById("graphics-manager");
+      gm.innerHTML = "";
+      GRAPHIC_KEYS.forEach(({ id, label }) => {
+        const g = currentRoot.global.graphics[id] || {};
+        const d = document.createElement("div");
+        d.className = "graphic-card";
+        d.innerHTML = `
+          <div class="row-between"><strong>${label}</strong><div class="row-gap"><button class="btn btn-ok" data-on="${id}">ON</button><button class="btn btn-danger" data-off="${id}">OFF</button></div></div>
+          <label>Opacity (${g.opacity ?? 100}%) <input type="range" min="0" max="100" value="${g.opacity ?? 100}" data-op="${id}" /></label>
+          <div class="row-gap"><input type="color" value="${g.bgColor || "#0b1220"}" data-bg="${id}" /><input type="color" value="${g.textColor || "#ffffff"}" data-fg="${id}" /><label class="inline"><input type="checkbox" ${g.transparentBg ? "checked" : ""} data-tr="${id}" />Transparent</label></div>
+          <div class="row-gap"><input type="number" step="0.05" value="${g.scale ?? 1}" data-sc="${id}" style="width:80px" /><input type="number" value="${g.x || 0}" data-x="${id}" style="width:80px" /><input type="number" value="${g.y || 0}" data-y="${id}" style="width:80px" /></div>`;
+        d.querySelector(`[data-on="${id}"]`).onclick = () => patchPath(`global/graphics/${id}/enabled`, true);
+        d.querySelector(`[data-off="${id}"]`).onclick = () => patchPath(`global/graphics/${id}/enabled`, false);
+        d.querySelector(`[data-op="${id}"]`).onchange = (e) => patchPath(`global/graphics/${id}/opacity`, clamp(e.target.value, 0, 100, 100));
+        d.querySelector(`[data-bg="${id}"]`).onchange = (e) => patchPath(`global/graphics/${id}/bgColor`, e.target.value);
+        d.querySelector(`[data-fg="${id}"]`).onchange = (e) => patchPath(`global/graphics/${id}/textColor`, e.target.value);
+        d.querySelector(`[data-tr="${id}"]`).onchange = (e) => patchPath(`global/graphics/${id}/transparentBg`, e.target.checked);
+        d.querySelector(`[data-sc="${id}"]`).onchange = (e) => patchPath(`global/graphics/${id}/scale`, clamp(e.target.value, 0.5, 2, 1));
+        d.querySelector(`[data-x="${id}"]`).onchange = (e) => patchPath(`global/graphics/${id}/x`, clamp(e.target.value, -960, 960, 0));
+        d.querySelector(`[data-y="${id}"]`).onchange = (e) => patchPath(`global/graphics/${id}/y`, clamp(e.target.value, -540, 540, 0));
+        gm.appendChild(d);
+      });
 
-window.logout = () => signOut(auth);
+      const { branding, commentators, ads } = currentRoot.global;
+      document.getElementById("comm1-input").value = commentators.comm1 || "";
+      document.getElementById("comm2-input").value = commentators.comm2 || "";
+      document.getElementById("brand-name-input").value = branding.brandName || "";
+      document.getElementById("brand-sb-check").checked = Boolean(branding.showBrandOnScoreboard);
+      document.getElementById("brand-yt-check").checked = Boolean(branding.showYoutubeIcon);
+      document.getElementById("sponsor-name-input").value = ads.sponsorName || "";
+      document.getElementById("sponsor-active-check").checked = Boolean(ads.sponsorActive);
+      document.getElementById("lower-third-input").value = ads.lowerThirdText || "";
+      document.getElementById("lower-third-check").checked = Boolean(ads.lowerThirdActive);
+      document.getElementById("ticker-input").value = ads.tickerText || "";
+      document.getElementById("ticker-check").checked = Boolean(ads.tickerActive);
+      document.getElementById("custom-msg-input").value = ads.customMessage || "";
+      document.getElementById("custom-msg-check").checked = Boolean(ads.customActive);
+      document.getElementById("next-match-input").value = ads.nextMatchText || "";
+      document.getElementById("next-match-check").checked = Boolean(ads.nextMatchActive);
 
-function safe(v){
-  return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-</script>
+      const mb = document.getElementById("master-toggle");
+      mb.textContent = `MASTER GRAPHICS: ${currentRoot.masterGraphicsOn ? "ON" : "OFF"}`;
+      mb.className = `btn ${currentRoot.masterGraphicsOn ? "btn-ok" : "btn-danger"}`;
+
+      const pl = document.getElementById("profile-list");
+      pl.innerHTML = "";
+      Object.values(currentRoot.matches[gameId].profiles || {}).forEach((p) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${sanitize(p.name, 40)}</span><button class="btn btn-primary" type="button">Load</button>`;
+        li.querySelector("button").onclick = async () => {
+          await patchPath(`matches/${gameId}/state`, p.state);
+          if (p.graphics) await patchPath("global/graphics", p.graphics);
+          if (p.ads) await patchPath("global/ads", p.ads);
+          if (p.commentators) await patchPath("global/commentators", p.commentators);
+        };
+        pl.appendChild(li);
+      });
+    }
+
+    document.getElementById("master-toggle").onclick = () => patchPath("masterGraphicsOn", !currentRoot.masterGraphicsOn);
+    document.getElementById("btn-undo").onclick = () => {
+      const g = currentRoot.activeGame;
+      const last = currentRoot.matches[g].state.history?.[0];
+      if (last?.snapshot) patchPath(`matches/${g}/state`, last.snapshot);
+    };
+    document.getElementById("save-comm-btn").onclick = () => patchPath("global/commentators", {
+      comm1: sanitize(document.getElementById("comm1-input").value, 40) || "Commentator 1",
+      comm2: sanitize(document.getElementById("comm2-input").value, 40) || "Commentator 2"
+    });
+    document.getElementById("corner-logo-file").onchange = async (e) => { try { pendingCorner = await readImg(e.target); } catch (err) { alert(err.message); } };
+    document.getElementById("sponsor-img-file").onchange = async (e) => { try { pendingSponsor = await readImg(e.target); } catch (err) { alert(err.message); } };
+    document.getElementById("save-brand-btn").onclick = async () => {
+      const p = currentRoot.global.branding;
+      await patchPath("global/branding", { ...p, brandName: sanitize(document.getElementById("brand-name-input").value, 40) || "VSD ENTERTAINMENTS", showBrandOnScoreboard: document.getElementById("brand-sb-check").checked, showYoutubeIcon: document.getElementById("brand-yt-check").checked, cornerLogoDataUrl: pendingCorner ?? p.cornerLogoDataUrl ?? "" });
+      pendingCorner = null;
+    };
+    document.getElementById("save-ads-btn").onclick = async () => {
+      const p = currentRoot.global.ads;
+      await patchPath("global/ads", { ...p, sponsorName: sanitize(document.getElementById("sponsor-name-input").value, 60), sponsorImageDataUrl: pendingSponsor ?? p.sponsorImageDataUrl ?? "", sponsorActive: document.getElementById("sponsor-active-check").checked, lowerThirdText: sanitize(document.getElementById("lower-third-input").value, 140), lowerThirdActive: document.getElementById("lower-third-check").checked, tickerText: sanitize(document.getElementById("ticker-input").value, 240), tickerActive: document.getElementById("ticker-check").checked, customMessage: sanitize(document.getElementById("custom-msg-input").value, 240), customActive: document.getElementById("custom-msg-check").checked, nextMatchText: sanitize(document.getElementById("next-match-input").value, 140), nextMatchActive: document.getElementById("next-match-check").checked });
+      pendingSponsor = null;
+    };
+    document.getElementById("save-profile-btn").onclick = async () => {
+      const g = currentRoot.activeGame;
+      const name = sanitize(document.getElementById("profile-name-input").value, 40).trim();
+      if (!name) return alert("Enter profile name");
+      const id = "prof_" + Date.now();
+      await patchPath(`matches/${g}/profiles/${id}`, { id, name, savedAt: new Date().toISOString(), state: currentRoot.matches[g].state, graphics: currentRoot.global.graphics, ads: currentRoot.global.ads, commentators: currentRoot.global.commentators });
+      document.getElementById("profile-name-input").value = "";
+    };
+
+    setInterval(() => {
+      if (!currentRoot) return;
+      const g = currentRoot.activeGame;
+      const ms = currentRoot.matches?.[g]?.state;
+      if (g === "football" && ms?.clockRunning) patchPath(`matches/${g}/state/clockSeconds`, Number(ms.clockSeconds || 0) + 1);
+    }, 1000);
+
+    render(readCache());
+    if (db) {
+      const r = ref(db, ROOT_PATH);
+      onValue(r, (s) => {
+        if (!s.exists()) { set(r, readCache()); return; }
+        render(s.val());
+      });
+    }
+  </script>
 </body>
 </html>
