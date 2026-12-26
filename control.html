@@ -5,140 +5,635 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VSD ENTERTAINMENTS - Control Panel</title>
+
 <style>
 :root{
-  --bg:#0b0f19;--card:#131b2e;--border:#25324d;
-  --text:#f1f5f9;--muted:#94a3b8;--blue:#2563eb;
-  --green:#16a34a;--red:#dc2626;--orange:#d97706;
+  --bg:#0b0f19;
+  --card:#131b2e;
+  --border:#25324d;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --blue:#2563eb;
+  --green:#16a34a;
+  --red:#dc2626;
+  --orange:#d97706;
 }
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Arial}
-.topbar{position:sticky;top:0;z-index:20;background:#080c14;border-bottom:1px solid var(--border);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,Arial;
+}
+
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:#080c14;
+  border-bottom:1px solid var(--border);
+  padding:12px 16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
 .brand{display:flex;gap:10px;align-items:center}
 .pill{font-size:12px;padding:4px 9px;border-radius:20px;background:#1e293b}
-.container{max-width:1280px;margin:16px auto;padding:0 14px 50px;display:grid;gap:16px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.chips,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chip,.btn{border:0;border-radius:8px;padding:9px 13px;color:white;cursor:pointer;font-weight:700}
-.chip{background:#0d1424;border:1px solid var(--border)}
+
+.container{
+  max-width:1280px;
+  margin:16px auto;
+  padding:0 14px 50px;
+  display:grid;
+  gap:16px;
+}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px;
+}
+
+.grid2{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:16px;
+}
+
+.chips,.row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+
+.chip,.btn{
+  border:0;
+  border-radius:8px;
+  padding:9px 13px;
+  color:white;
+  cursor:pointer;
+  font-weight:700;
+}
+
+.chip{
+  background:#0d1424;
+  border:1px solid var(--border);
+}
+
 .chip.active,.blue{background:var(--blue)}
 .green{background:var(--green)}
 .red{background:var(--red)}
 .orange{background:var(--orange)}
-.ghost{background:transparent;border:1px solid var(--border)}
-label{display:flex;flex-direction:column;gap:5px;margin:10px 0;color:var(--muted);font-size:13px}
-label.inline{flex-direction:row;align-items:center;color:var(--text)}
-input:not([type=checkbox]):not([type=color]):not([type=range]),select{
-width:100%;padding:9px;background:#0b1120;color:white;border:1px solid var(--border);border-radius:8px
+
+.ghost{
+  background:transparent;
+  border:1px solid var(--border);
 }
-input[type=color]{width:42px;height:36px;background:transparent;border:0}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+label{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  margin:10px 0;
+  color:var(--muted);
+  font-size:13px;
+}
+
+label.inline{
+  flex-direction:row;
+  align-items:center;
+  color:var(--text);
+}
+
+input:not([type=checkbox]):not([type=color]):not([type=range]),
+select{
+  width:100%;
+  padding:9px;
+  background:#0b1120;
+  color:white;
+  border:1px solid var(--border);
+  border-radius:8px;
+}
+
+input[type=color]{
+  width:42px;
+  height:36px;
+  background:transparent;
+  border:0;
+}
+
 input[type=range]{width:100%}
+
 h2{font-size:19px;margin:0 0 14px}
 h3{font-size:15px}
-.graphics{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
-.graphic{background:#0e1626;border:1px solid var(--border);border-radius:10px;padding:12px}
-ul{list-style:none;padding:0;display:grid;gap:7px}
-li{background:#0a101d;padding:9px;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+.graphics{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+  gap:12px;
+}
+
+.graphic{
+  background:#0e1626;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+}
+
+ul{
+  list-style:none;
+  padding:0;
+  display:grid;
+  gap:7px;
+}
+
+li{
+  background:#0a101d;
+  padding:9px;
+  border-radius:7px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+
 .small{font-size:12px;color:var(--muted)}
 #game-controls{margin-top:12px}
 input[type=number]{max-width:120px}
-@media(max-width:600px){.container{padding:0 9px 35px}.card{padding:12px}.topbar{padding:10px}}
+
+/* LOGIN SCREEN */
+
+body.auth-locked .topbar,
+body.auth-locked .container{
+  display:none!important;
+}
+
+#login-screen{
+  min-height:100vh;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:
+    radial-gradient(circle at top,#172b50 0%,#0b0f19 55%);
+}
+
+body.auth-locked #login-screen{
+  display:flex;
+}
+
+.login-card{
+  width:100%;
+  max-width:420px;
+  padding:30px;
+  background:#131b2e;
+  border:1px solid #25324d;
+  border-radius:16px;
+  box-shadow:0 20px 60px #0009;
+}
+
+.login-card h1{
+  font-size:24px;
+  margin:0 0 5px;
+}
+
+.login-card .subtitle{
+  color:#94a3b8;
+  font-size:13px;
+  margin-bottom:24px;
+}
+
+.login-card label{
+  color:#cbd5e1;
+  font-size:13px;
+}
+
+.login-card input{
+  width:100%;
+  padding:13px;
+  margin-top:5px;
+  background:#0b1120;
+  color:white;
+  border:1px solid #25324d;
+  border-radius:8px;
+  outline:none;
+}
+
+.login-card input:focus{
+  border-color:#2563eb;
+}
+
+.login-card button{
+  width:100%;
+  padding:13px;
+  margin-top:15px;
+  background:#2563eb;
+  color:white;
+  border:0;
+  border-radius:8px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.login-card button:disabled{
+  opacity:.6;
+}
+
+.login-brand{
+  font-size:12px;
+  color:#60a5fa;
+  letter-spacing:2px;
+  font-weight:800;
+  margin-bottom:10px;
+}
+
+#login-error{
+  color:#f87171;
+  font-size:13px;
+  min-height:20px;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+}
+
+.login-footer{
+  margin-top:20px;
+  padding-top:15px;
+  border-top:1px solid #25324d;
+  font-size:11px;
+  color:#64748b;
+  text-align:center;
+}
+
+@media(max-width:600px){
+  .container{padding:0 9px 35px}
+  .card{padding:12px}
+  .topbar{padding:10px}
+  .login-card{padding:23px}
+}
 </style>
 </head>
-<body>
+
+<body class="auth-locked">
+
+<!-- LOGIN SCREEN -->
+
+<div id="login-screen">
+  <div class="login-card">
+
+    <div class="login-brand">VSD BROADCAST SYSTEM</div>
+
+    <h1>VSD ENTERTAINMENTS</h1>
+
+    <div class="subtitle">
+      Secure Broadcast Control Panel
+    </div>
+
+    <form id="login-form">
+
+      <label>
+        Email Address
+        <input
+          id="login-email"
+          type="email"
+          value="virenderofficialyt@gmail.com"
+          autocomplete="username"
+          required
+        >
+      </label>
+
+      <label>
+        Password
+        <input
+          id="login-password"
+          type="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        >
+      </label>
+
+      <button type="submit" id="login-button">
+        LOGIN TO CONTROL PANEL
+      </button>
+
+      <div id="login-error"></div>
+
+    </form>
+
+    <div class="login-footer">
+      AUTHORIZED ACCESS ONLY · VSD ENTERTAINMENTS
+    </div>
+
+  </div>
+</div>
+
+<!-- CONTROL PANEL -->
 
 <header class="topbar">
+
   <div class="brand">
     <strong>VSD ENTERTAINMENTS</strong>
     <span id="sync-status" class="pill">Connecting...</span>
   </div>
+
   <div class="row">
-    <a class="btn ghost" href="./overlay.html" target="_blank">OPEN OVERLAY</a>
-    <button id="master-toggle" class="btn green">MASTER GRAPHICS: ON</button>
+    <a class="btn ghost" href="./overlay.html" target="_blank">
+      OPEN OVERLAY
+    </a>
+
+    <button id="master-toggle" class="btn green">
+      MASTER GRAPHICS: ON
+    </button>
+
+    <button id="logout-btn" class="btn red">
+      LOGOUT
+    </button>
   </div>
+
 </header>
 
 <main class="container">
 
 <section class="card">
-<h2>1. Game Mode Selector</h2>
-<div id="game-selector" class="chips"></div>
+  <h2>1. Game Mode Selector</h2>
+  <div id="game-selector" class="chips"></div>
 </section>
 
 <section class="card">
-<div class="row" style="justify-content:space-between">
-<h2>2. Live Match Controls - <span id="active-game-label">Football</span></h2>
-<button id="btn-undo" class="btn orange">UNDO EVENT</button>
-</div>
-<div id="game-controls"></div>
-<h3>Event History</h3>
-<ul id="event-history"></ul>
+
+  <div class="row" style="justify-content:space-between">
+    <h2>
+      2. Live Match Controls -
+      <span id="active-game-label">Football</span>
+    </h2>
+
+    <button id="btn-undo" class="btn orange">
+      UNDO EVENT
+    </button>
+  </div>
+
+  <div id="game-controls"></div>
+
+  <h3>Event History</h3>
+  <ul id="event-history"></ul>
+
 </section>
 
 <section class="card grid2">
-<div>
-<h2>3. Permanent Commentators</h2>
-<label>Commentator 1<input id="comm1-input" maxlength="40"></label>
-<label>Commentator 2<input id="comm2-input" maxlength="40"></label>
-<button id="save-comm-btn" class="btn blue">UPDATE COMMENTATORS</button>
-</div>
-<div>
-<h2>4. VSD Branding</h2>
-<label>Brand Name<input id="brand-name-input" maxlength="40"></label>
-<label class="inline"><input id="brand-sb-check" type="checkbox"> Center Brand on Scoreboard</label>
-<label class="inline"><input id="brand-yt-check" type="checkbox"> YouTube Icon</label>
-<label>Corner Logo<input id="corner-logo-file" type="file" accept="image/*"></label>
-<button id="save-brand-btn" class="btn blue">SAVE BRANDING</button>
-</div>
+
+  <div>
+    <h2>3. Permanent Commentators</h2>
+
+    <label>
+      Commentator 1
+      <input id="comm1-input" maxlength="40">
+    </label>
+
+    <label>
+      Commentator 2
+      <input id="comm2-input" maxlength="40">
+    </label>
+
+    <button id="save-comm-btn" class="btn blue">
+      UPDATE COMMENTATORS
+    </button>
+  </div>
+
+  <div>
+    <h2>4. VSD Branding</h2>
+
+    <label>
+      Brand Name
+      <input id="brand-name-input" maxlength="40">
+    </label>
+
+    <label class="inline">
+      <input id="brand-sb-check" type="checkbox">
+      Center Brand on Scoreboard
+    </label>
+
+    <label class="inline">
+      <input id="brand-yt-check" type="checkbox">
+      YouTube Icon
+    </label>
+
+    <label>
+      Corner Logo
+      <input id="corner-logo-file" type="file" accept="image/*">
+    </label>
+
+    <button id="save-brand-btn" class="btn blue">
+      SAVE BRANDING
+    </button>
+  </div>
+
 </section>
 
 <section class="card">
-<h2>5. Graphics Control Manager</h2>
-<div id="graphics-manager" class="graphics"></div>
+  <h2>5. Graphics Control Manager</h2>
+  <div id="graphics-manager" class="graphics"></div>
 </section>
 
 <section class="card grid2">
-<div>
-<h2>6. Ads & Announcements</h2>
-<label>Sponsor Name<input id="sponsor-name-input"></label>
-<label>Sponsor Image<input id="sponsor-img-file" type="file" accept="image/*"></label>
-<label class="inline"><input id="sponsor-active-check" type="checkbox"> Show Sponsor Ad</label>
-<label>Lower Third Text<input id="lower-third-input"></label>
-<label class="inline"><input id="lower-third-check" type="checkbox"> Show Lower Third</label>
-<label>Ticker Text<input id="ticker-input"></label>
-<label class="inline"><input id="ticker-check" type="checkbox"> Show Ticker</label>
-<label>Custom Message<input id="custom-msg-input"></label>
-<label class="inline"><input id="custom-msg-check" type="checkbox"> Show Custom Message</label>
-<label>Next Match Text<input id="next-match-input"></label>
-<label class="inline"><input id="next-match-check" type="checkbox"> Show Next Match</label>
-<button id="save-ads-btn" class="btn blue">PUSH ADS & ANNOUNCEMENTS</button>
-</div>
-<div>
-<h2>7. Match Profiles</h2>
-<div class="row">
-<input id="profile-name-input" placeholder="Profile Name">
-<button id="save-profile-btn" class="btn blue">SAVE PROFILE</button>
-</div>
-<ul id="profile-list"></ul>
-</div>
+
+  <div>
+    <h2>6. Ads & Announcements</h2>
+
+    <label>
+      Sponsor Name
+      <input id="sponsor-name-input">
+    </label>
+
+    <label>
+      Sponsor Image
+      <input id="sponsor-img-file" type="file" accept="image/*">
+    </label>
+
+    <label class="inline">
+      <input id="sponsor-active-check" type="checkbox">
+      Show Sponsor Ad
+    </label>
+
+    <label>
+      Lower Third Text
+      <input id="lower-third-input">
+    </label>
+
+    <label class="inline">
+      <input id="lower-third-check" type="checkbox">
+      Show Lower Third
+    </label>
+
+    <label>
+      Ticker Text
+      <input id="ticker-input">
+    </label>
+
+    <label class="inline">
+      <input id="ticker-check" type="checkbox">
+      Show Ticker
+    </label>
+
+    <label>
+      Custom Message
+      <input id="custom-msg-input">
+    </label>
+
+    <label class="inline">
+      <input id="custom-msg-check" type="checkbox">
+      Show Custom Message
+    </label>
+
+    <label>
+      Next Match Text
+      <input id="next-match-input">
+    </label>
+
+    <label class="inline">
+      <input id="next-match-check" type="checkbox">
+      Show Next Match
+    </label>
+
+    <button id="save-ads-btn" class="btn blue">
+      PUSH ADS & ANNOUNCEMENTS
+    </button>
+
+  </div>
+
+  <div>
+    <h2>7. Match Profiles</h2>
+
+    <div class="row">
+      <input id="profile-name-input" placeholder="Profile Name">
+      <button id="save-profile-btn" class="btn blue">
+        SAVE PROFILE
+      </button>
+    </div>
+
+    <ul id="profile-list"></ul>
+  </div>
+
 </section>
 
 </main>
 
 <script type="module">
+
+/* FIREBASE IMPORTS */
+
 import {
-  getBroadcastDatabase, BROADCAST_ROOT_PATH,
-  ref, onValue, update, set
+  getBroadcastDatabase,
+  getFirebaseApp,
+  BROADCAST_ROOT_PATH,
+  ref,
+  onValue,
+  update,
+  set
 } from "./firebase-configure.js";
+
+import {
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+
+
+/* AUTHENTICATION */
+
+const auth = getAuth(getFirebaseApp());
+
+const ALLOWED_EMAIL =
+  "virenderofficialyt@gmail.com";
+
+let databaseStarted = false;
+let authReady = false;
+
+const $ = id => document.getElementById(id);
+
+$("login-form").addEventListener("submit", async e => {
+
+  e.preventDefault();
+
+  const email = $("login-email").value.trim().toLowerCase();
+  const password = $("login-password").value;
+
+  const errorBox = $("login-error");
+  const button = $("login-button");
+
+  errorBox.textContent = "";
+
+  if(email !== ALLOWED_EMAIL){
+    errorBox.textContent =
+      "Access denied. This email is not authorised.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "PLEASE WAIT...";
+
+  try{
+
+    await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    $("login-password").value = "";
+
+  }catch(error){
+
+    errorBox.textContent =
+      error.code === "auth/invalid-credential"
+        ? "Incorrect email or password."
+        : error.message;
+
+  }finally{
+
+    button.disabled = false;
+    button.textContent = "LOGIN TO CONTROL PANEL";
+
+  }
+
+});
+
+$("logout-btn").addEventListener("click", async () => {
+  try{
+    await signOut(auth);
+  }catch(error){
+    alert("Logout failed: " + error.message);
+  }
+});
+
+
+/* CONFIGURATION */
 
 const CACHE_KEY = "vsd_broadcast_cache_v1";
 
 const GAME_MODES = [
-  ["football","Football"],["cricket","Cricket"],["kabaddi","Kabaddi"],
-  ["volleyball","Volleyball"],["basketball","Basketball"],
-  ["badminton","Badminton"],["hockey","Hockey"],
-  ["esports","Esports / Gaming"],["general","General Event"],["custom","Custom Mode"]
+  ["football","Football"],
+  ["cricket","Cricket"],
+  ["kabaddi","Kabaddi"],
+  ["volleyball","Volleyball"],
+  ["basketball","Basketball"],
+  ["badminton","Badminton"],
+  ["hockey","Hockey"],
+  ["esports","Esports / Gaming"],
+  ["general","General Event"],
+  ["custom","Custom Mode"]
 ];
 
 const GRAPHICS = [
@@ -154,484 +649,1509 @@ const GRAPHICS = [
   ["nextMatch","Next Match Promo",false]
 ];
 
-const $ = id => document.getElementById(id);
-const clean = (v,n=140) => String(v ?? "").replace(/[<>]/g,"").slice(0,n);
+const clean = (v,n=140) =>
+  String(v ?? "").replace(/[<>]/g,"").slice(0,n);
+
 const num = (v,min,max,fb=0) => {
-  const x=Number(v);
-  return Number.isFinite(x)?Math.min(max,Math.max(min,x)):fb;
+  const x = Number(v);
+  return Number.isFinite(x)
+    ? Math.min(max,Math.max(min,x))
+    : fb;
 };
 
+
 function graphicDefault(enabled){
+
   return {
-    enabled,opacity:95,bgColor:"#0b1220",textColor:"#ffffff",
-    scale:1,x:0,y:0,transparentBg:false
+    enabled,
+    opacity:95,
+    bgColor:"#0b1220",
+    textColor:"#ffffff",
+    scale:1,
+    x:0,
+    y:0,
+    transparentBg:false
   };
+
 }
 
+
 function matchDefault(id){
-  const base={history:[],activeAlert:null,showStats:false};
-  if(id==="football") return {
-    ...base,live:true,period:"First Half",clockSeconds:0,
-    clockRunning:false,clockStartedAt:null,addedTime:0,penaltyActive:false,
-    teamA:{name:"HOME FC",short:"HOM",score:0,jerseyColor:"#e11d48",fouls:0,corners:0,yellowCards:0,redCards:0},
-    teamB:{name:"AWAY UTD",short:"AWY",score:0,jerseyColor:"#2563eb",fouls:0,corners:0,yellowCards:0,redCards:0}
+
+  const base = {
+    history:[],
+    activeAlert:null,
+    showStats:false
   };
-  if(id==="cricket") return {
-    ...base,innings:"1st Innings",battingTeam:"India",runs:0,wickets:0,
-    overs:"0.0",extras:0,striker:"Batter 1",nonStriker:"Batter 2",bowler:"Bowler 1"
-  };
-  if(id==="custom") return {
-    ...base,title:"CUSTOM",labelA:"SIDE A",valueA:"0",colorA:"#16a34a",
-    labelB:"SIDE B",valueB:"0",colorB:"#0284c7",timerText:"00:00",
-    extraFieldLabel:"STATUS",extraFieldValue:"LIVE"
-  };
+
+  if(id==="football"){
+
+    return {
+      ...base,
+      live:true,
+      period:"First Half",
+      clockSeconds:0,
+      clockRunning:false,
+      clockStartedAt:null,
+      addedTime:0,
+      penaltyActive:false,
+
+      teamA:{
+        name:"HOME FC",
+        short:"HOM",
+        score:0,
+        jerseyColor:"#e11d48",
+        fouls:0,
+        corners:0,
+        yellowCards:0,
+        redCards:0
+      },
+
+      teamB:{
+        name:"AWAY UTD",
+        short:"AWY",
+        score:0,
+        jerseyColor:"#2563eb",
+        fouls:0,
+        corners:0,
+        yellowCards:0,
+        redCards:0
+      }
+    };
+
+  }
+
+  if(id==="cricket"){
+
+    return {
+      ...base,
+      innings:"1st Innings",
+      battingTeam:"India",
+      runs:0,
+      wickets:0,
+      overs:"0.0",
+      extras:0,
+      striker:"Batter 1",
+      nonStriker:"Batter 2",
+      bowler:"Bowler 1"
+    };
+
+  }
+
+  if(id==="custom"){
+
+    return {
+      ...base,
+      title:"CUSTOM",
+      labelA:"SIDE A",
+      valueA:"0",
+      colorA:"#16a34a",
+      labelB:"SIDE B",
+      valueB:"0",
+      colorB:"#0284c7",
+      timerText:"00:00",
+      extraFieldLabel:"STATUS",
+      extraFieldValue:"LIVE"
+    };
+
+  }
+
   return {
-    ...base,status:"Live",
+    ...base,
+    status:"Live",
     teamA:{name:"TEAM A",score:0,points:0},
     teamB:{name:"TEAM B",score:0,points:0}
   };
+
 }
+
 
 function initialState(){
-  const graphics={};
-  GRAPHICS.forEach(([id,,on])=>graphics[id]=graphicDefault(on));
-  const matches={};
-  GAME_MODES.forEach(([id])=>matches[id]={state:matchDefault(id),profiles:{}});
+
+  const graphics = {};
+
+  GRAPHICS.forEach(([id,,on]) => {
+    graphics[id] = graphicDefault(on);
+  });
+
+  const matches = {};
+
+  GAME_MODES.forEach(([id]) => {
+    matches[id] = {
+      state:matchDefault(id),
+      profiles:{}
+    };
+  });
+
   return {
-    activeGame:"football",masterGraphicsOn:true,
+
+    activeGame:"football",
+    masterGraphicsOn:true,
+
     global:{
-      branding:{brandName:"VSD ENTERTAINMENTS",showBrandOnScoreboard:true,showYoutubeIcon:true,cornerLogoDataUrl:""},
-      commentators:{comm1:"Commentator 1",comm2:"Commentator 2"},
-      ads:{
-        sponsorActive:false,sponsorName:"VSD Partner",sponsorImageDataUrl:"",
-        lowerThirdActive:false,lowerThirdText:"Live Coverage by VSD ENTERTAINMENTS",
-        tickerActive:true,tickerText:"VSD ENTERTAINMENTS • LIVE BROADCAST",
-        customActive:false,customMessage:"",nextMatchActive:false,nextMatchText:"Up Next: Championship"
+
+      branding:{
+        brandName:"VSD ENTERTAINMENTS",
+        showBrandOnScoreboard:true,
+        showYoutubeIcon:true,
+        cornerLogoDataUrl:""
       },
+
+      commentators:{
+        comm1:"Commentator 1",
+        comm2:"Commentator 2"
+      },
+
+      ads:{
+        sponsorActive:false,
+        sponsorName:"VSD Partner",
+        sponsorImageDataUrl:"",
+
+        lowerThirdActive:false,
+        lowerThirdText:"Live Coverage by VSD ENTERTAINMENTS",
+
+        tickerActive:true,
+        tickerText:"VSD ENTERTAINMENTS • LIVE BROADCAST",
+
+        customActive:false,
+        customMessage:"",
+
+        nextMatchActive:false,
+        nextMatchText:"Up Next: Championship"
+      },
+
       graphics
+
     },
-    matches,meta:{updatedAt:Date.now()}
+
+    matches,
+    meta:{updatedAt:Date.now()}
+
   };
+
 }
+
 
 function mergeDeep(base,incoming){
-  if(!incoming || typeof incoming!=="object" || Array.isArray(incoming)) return incoming ?? base;
-  const out={...base};
-  for(const k of Object.keys(incoming)){
-    out[k]=(base[k] && typeof base[k]==="object" && !Array.isArray(base[k]) &&
-      incoming[k] && typeof incoming[k]==="object" && !Array.isArray(incoming[k]))
-      ? mergeDeep(base[k],incoming[k]) : incoming[k];
+
+  if(
+    !incoming ||
+    typeof incoming!=="object" ||
+    Array.isArray(incoming)
+  ){
+    return incoming ?? base;
   }
+
+  const out = {...base};
+
+  for(const k of Object.keys(incoming)){
+
+    out[k] =
+      base[k] &&
+      typeof base[k]==="object" &&
+      !Array.isArray(base[k]) &&
+      incoming[k] &&
+      typeof incoming[k]==="object" &&
+      !Array.isArray(incoming[k])
+        ? mergeDeep(base[k],incoming[k])
+        : incoming[k];
+
+  }
+
   return out;
+
 }
 
-let db, currentRoot=initialState(), connected=false;
-let pendingCorner=null,pendingSponsor=null,rendering=false;
+
+let db;
+let currentRoot = initialState();
+let connected = false;
+
+let pendingCorner = null;
+let pendingSponsor = null;
+let rendering = false;
+
 
 function cacheRead(){
-  try{return mergeDeep(initialState(),JSON.parse(localStorage.getItem(CACHE_KEY)||"{}"));}
-  catch{return initialState();}
+
+  try{
+
+    return mergeDeep(
+      initialState(),
+      JSON.parse(localStorage.getItem(CACHE_KEY)||"{}")
+    );
+
+  }catch{
+
+    return initialState();
+
+  }
+
 }
+
+
 function cacheWrite(v){
-  try{localStorage.setItem(CACHE_KEY,JSON.stringify(v));}catch(e){}
+
+  try{
+    localStorage.setItem(CACHE_KEY,JSON.stringify(v));
+  }catch(e){}
+
 }
+
+
 function status(){
-  $("sync-status").textContent=connected?"RTDB LIVE":"LOCAL / OFFLINE";
+
+  $("sync-status").textContent =
+    connected ? "RTDB LIVE" : "LOCAL / OFFLINE";
+
 }
+
 
 function pathSet(obj,path,value){
-  const keys=path.split("/");
-  let node=obj;
+
+  const keys = path.split("/");
+  let node = obj;
+
   keys.forEach((key,i)=>{
-    if(i===keys.length-1) node[key]=value;
-    else node=node[key]??(node[key]={});
+
+    if(i===keys.length-1){
+      node[key] = value;
+    }else{
+      node = node[key] ?? (node[key]={});
+    }
+
   });
+
 }
+
 
 async function patch(path,value){
+
   pathSet(currentRoot,path,value);
-  currentRoot.meta.updatedAt=Date.now();
+
+  currentRoot.meta.updatedAt = Date.now();
+
   cacheWrite(currentRoot);
   render(currentRoot);
-  if(!db){status();return;}
-  const payload={};
-  payload[path]=value;
-  payload["meta/updatedAt"]=Date.now();
-  try{await update(ref(db,BROADCAST_ROOT_PATH),payload);}
-  catch(e){console.error(e);alert("Firebase update failed: "+e.message);}
+
+  if(!db){
+    status();
+    return;
+  }
+
+  const payload = {};
+
+  payload[path] = value;
+  payload["meta/updatedAt"] = Date.now();
+
+  try{
+
+    await update(
+      ref(db,BROADCAST_ROOT_PATH),
+      payload
+    );
+
+  }catch(e){
+
+    console.error(e);
+    alert("Firebase update failed: " + e.message);
+
+  }
+
 }
+
 
 async function patchMany(values){
-  Object.entries(values).forEach(([p,v])=>pathSet(currentRoot,p,v));
-  currentRoot.meta.updatedAt=Date.now();
+
+  Object.entries(values).forEach(([p,v]) => {
+    pathSet(currentRoot,p,v);
+  });
+
+  currentRoot.meta.updatedAt = Date.now();
+
   cacheWrite(currentRoot);
   render(currentRoot);
+
   if(!db)return;
-  values["meta/updatedAt"]=Date.now();
-  try{await update(ref(db,BROADCAST_ROOT_PATH),values);}
-  catch(e){console.error(e);alert("Firebase update failed: "+e.message);}
+
+  const payload = {...values};
+  payload["meta/updatedAt"] = Date.now();
+
+  try{
+
+    await update(
+      ref(db,BROADCAST_ROOT_PATH),
+      payload
+    );
+
+  }catch(e){
+
+    console.error(e);
+    alert("Firebase update failed: " + e.message);
+
+  }
+
 }
+
 
 async function mutateMatch(fn,label){
-  const game=currentRoot.activeGame;
-  const old=structuredClone(currentRoot.matches[game].state);
-  const next=structuredClone(old);
+
+  const game = currentRoot.activeGame;
+
+  const old = structuredClone(
+    currentRoot.matches[game].state
+  );
+
+  const next = structuredClone(old);
+
   fn(next);
+
   if(label){
-    next.history=[{id:Date.now(),label,snapshot:old},...(old.history||[])].slice(0,30);
+
+    next.history = [
+      {
+        id:Date.now(),
+        label,
+        snapshot:old
+      },
+      ...(old.history||[])
+    ].slice(0,30);
+
   }
-  await patch(`matches/${game}/state`,next);
+
+  await patch(
+    `matches/${game}/state`,
+    next
+  );
+
 }
+
 
 function clockValue(s){
-  let seconds=Number(s.clockSeconds)||0;
+
+  let seconds = Number(s.clockSeconds)||0;
+
   if(s.clockRunning && s.clockStartedAt){
-    seconds+=Math.max(0,Math.floor((Date.now()-s.clockStartedAt)/1000));
+
+    seconds += Math.max(
+      0,
+      Math.floor((Date.now()-s.clockStartedAt)/1000)
+    );
+
   }
+
   return seconds;
+
 }
+
+
 function clockText(seconds){
-  const m=Math.floor(seconds/60),s=seconds%60;
-  return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+
+  const m = Math.floor(seconds/60);
+  const s = seconds%60;
+
+  return (
+    String(m).padStart(2,"0") +
+    ":" +
+    String(s).padStart(2,"0")
+  );
+
 }
+
 
 async function clockAction(action){
-  const s=currentRoot.matches.football.state;
-  const now=Date.now();
+
+  const s = currentRoot.matches.football.state;
+  const now = Date.now();
+
   if(action==="start"){
+
     if(s.clockRunning)return;
+
     await mutateMatch(x=>{
-      x.clockRunning=true;
-      x.clockStartedAt=now;
+
+      x.clockRunning = true;
+      x.clockStartedAt = now;
+
     },"Clock Started");
+
   }
+
   if(action==="pause"){
+
     if(!s.clockRunning)return;
+
     await mutateMatch(x=>{
-      x.clockSeconds=clockValue(x);
-      x.clockRunning=false;
-      x.clockStartedAt=null;
+
+      x.clockSeconds = clockValue(x);
+      x.clockRunning = false;
+      x.clockStartedAt = null;
+
     },"Clock Paused");
+
   }
+
   if(action==="reset"){
+
     await mutateMatch(x=>{
-      x.clockSeconds=0;
-      x.clockRunning=false;
-      x.clockStartedAt=null;
+
+      x.clockSeconds = 0;
+      x.clockRunning = false;
+      x.clockStartedAt = null;
+
     },"Clock Reset");
+
   }
+
 }
+
 
 function fileData(input){
+
   return new Promise((resolve,reject)=>{
-    const f=input.files?.[0];
+
+    const f = input.files?.[0];
+
     if(!f)return resolve(null);
-    if(f.size>450000)return reject(new Error("Image must be under 450KB."));
-    const reader=new FileReader();
-    reader.onload=()=>resolve(String(reader.result));
-    reader.onerror=reject;
+
+    if(f.size>450000){
+
+      return reject(
+        new Error("Image must be under 450KB.")
+      );
+
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = reject;
+
     reader.readAsDataURL(f);
+
   });
+
 }
+
+
+/* MAIN RENDER */
 
 function render(root){
+
   if(rendering)return;
-  rendering=true;
-  currentRoot=mergeDeep(initialState(),root||{});
+
+  rendering = true;
+
+  currentRoot = mergeDeep(
+    initialState(),
+    root||{}
+  );
+
   status();
 
-  const selector=$("game-selector");
-  selector.innerHTML="";
+
+  /* GAME SELECTOR */
+
+  const selector = $("game-selector");
+
+  selector.innerHTML = "";
+
   GAME_MODES.forEach(([id,label])=>{
-    const b=document.createElement("button");
-    b.className="chip "+(currentRoot.activeGame===id?"active":"");
-    b.textContent=label;
-    b.onclick=()=>patch("activeGame",id);
+
+    const b = document.createElement("button");
+
+    b.className =
+      "chip " +
+      (currentRoot.activeGame===id ? "active" : "");
+
+    b.textContent = label;
+
+    b.onclick = () => patch("activeGame",id);
+
     selector.appendChild(b);
+
   });
 
-  const game=currentRoot.activeGame;
-  $("active-game-label").textContent=GAME_MODES.find(x=>x[0]===game)?.[1]||game;
-  const state=currentRoot.matches[game].state;
-  const controls=$("game-controls");
+
+  const game = currentRoot.activeGame;
+
+  $("active-game-label").textContent =
+    GAME_MODES.find(x=>x[0]===game)?.[1] || game;
+
+  const state = currentRoot.matches[game].state;
+
+  const controls = $("game-controls");
+
+
+  /* FOOTBALL CONTROLS */
 
   if(game==="football"){
-    controls.innerHTML=`
+
+    controls.innerHTML = `
+
     <div class="grid2">
+
       <div>
-        <label>Home Team<input id="teamA-name" value=""></label>
+
+        <label>
+          Home Team
+          <input id="teamA-name">
+        </label>
+
         <div class="row">
+
           <input type="color" id="teamA-color">
-          <button class="btn green" data-action="goalA">+1 GOAL</button>
-          <button class="btn orange" data-action="ycA">YELLOW</button>
-          <button class="btn red" data-action="rcA">RED</button>
-          <button class="btn ghost" data-action="foulA">FOUL +1</button>
-          <button class="btn ghost" data-action="cornerA">CORNER +1</button>
+
+          <button class="btn green" data-action="goalA">
+            +1 GOAL
+          </button>
+
+          <button class="btn orange" data-action="ycA">
+            YELLOW
+          </button>
+
+          <button class="btn red" data-action="rcA">
+            RED
+          </button>
+
+          <button class="btn ghost" data-action="foulA">
+            FOUL +1
+          </button>
+
+          <button class="btn ghost" data-action="cornerA">
+            CORNER +1
+          </button>
+
         </div>
+
       </div>
+
+
       <div>
-        <label>Away Team<input id="teamB-name" value=""></label>
+
+        <label>
+          Away Team
+          <input id="teamB-name">
+        </label>
+
         <div class="row">
+
           <input type="color" id="teamB-color">
-          <button class="btn green" data-action="goalB">+1 GOAL</button>
-          <button class="btn orange" data-action="ycB">YELLOW</button>
-          <button class="btn red" data-action="rcB">RED</button>
-          <button class="btn ghost" data-action="foulB">FOUL +1</button>
-          <button class="btn ghost" data-action="cornerB">CORNER +1</button>
+
+          <button class="btn green" data-action="goalB">
+            +1 GOAL
+          </button>
+
+          <button class="btn orange" data-action="ycB">
+            YELLOW
+          </button>
+
+          <button class="btn red" data-action="rcB">
+            RED
+          </button>
+
+          <button class="btn ghost" data-action="foulB">
+            FOUL +1
+          </button>
+
+          <button class="btn ghost" data-action="cornerB">
+            CORNER +1
+          </button>
+
         </div>
+
       </div>
+
     </div>
+
+
     <div class="row" style="margin-top:14px">
+
       <select id="period">
-        ${["First Half","Half Time","Second Half","Extra Time","Full Time"].map(p=>`<option ${state.period===p?"selected":""}>${p}</option>`).join("")}
+
+        ${[
+          "First Half",
+          "Half Time",
+          "Second Half",
+          "Extra Time",
+          "Full Time"
+        ].map(p=>`
+          <option ${state.period===p?"selected":""}>
+            ${p}
+          </option>
+        `).join("")}
+
       </select>
-      <label style="margin:0">Added Time<input id="added-time" type="number" min="0" max="20" value="${state.addedTime||0}"></label>
-      <button class="btn ${state.clockRunning?"orange":"green"}" id="clock-btn">${state.clockRunning?"PAUSE CLOCK":"START CLOCK"}</button>
-      <button class="btn ghost" id="reset-clock">RESET CLOCK</button>
-      <strong id="clock-display" style="font-size:24px">${clockText(clockValue(state))}</strong>
-      <button class="btn blue" id="apply-teams">APPLY TEAMS</button>
-    </div>`;
 
-    $("teamA-name").value=state.teamA.name;
-    $("teamB-name").value=state.teamB.name;
-    $("teamA-color").value=state.teamA.jerseyColor||"#e11d48";
-    $("teamB-color").value=state.teamB.jerseyColor||"#2563eb";
 
-    $("apply-teams").onclick=()=>mutateMatch(s=>{
-      s.teamA.name=clean($("teamA-name").value,24);
-      s.teamB.name=clean($("teamB-name").value,24);
-      s.teamA.jerseyColor=$("teamA-color").value;
-      s.teamB.jerseyColor=$("teamB-color").value;
-      s.period=$("period").value;
-      s.addedTime=num($("added-time").value,0,20);
+      <label style="margin:0">
+        Added Time
+        <input
+          id="added-time"
+          type="number"
+          min="0"
+          max="20"
+          value="${state.addedTime||0}"
+        >
+      </label>
+
+
+      <button
+        class="btn ${state.clockRunning?"orange":"green"}"
+        id="clock-btn"
+      >
+        ${state.clockRunning?"PAUSE CLOCK":"START CLOCK"}
+      </button>
+
+
+      <button class="btn ghost" id="reset-clock">
+        RESET CLOCK
+      </button>
+
+
+      <strong id="clock-display" style="font-size:24px">
+        ${clockText(clockValue(state))}
+      </strong>
+
+
+      <button class="btn blue" id="apply-teams">
+        APPLY TEAMS
+      </button>
+
+    </div>
+
+    `;
+
+
+    $("teamA-name").value = state.teamA.name;
+    $("teamB-name").value = state.teamB.name;
+
+    $("teamA-color").value =
+      state.teamA.jerseyColor || "#e11d48";
+
+    $("teamB-color").value =
+      state.teamB.jerseyColor || "#2563eb";
+
+
+    $("apply-teams").onclick = () => mutateMatch(s=>{
+
+      s.teamA.name = clean($("teamA-name").value,24);
+      s.teamB.name = clean($("teamB-name").value,24);
+
+      s.teamA.jerseyColor = $("teamA-color").value;
+      s.teamB.jerseyColor = $("teamB-color").value;
+
+      s.period = $("period").value;
+
+      s.addedTime = num(
+        $("added-time").value,
+        0,
+        20
+      );
+
     },"Teams / Period Updated");
 
-    $("clock-btn").onclick=()=>clockAction(state.clockRunning?"pause":"start");
-    $("reset-clock").onclick=()=>clockAction("reset");
+
+    $("clock-btn").onclick = () =>
+      clockAction(state.clockRunning?"pause":"start");
+
+    $("reset-clock").onclick = () =>
+      clockAction("reset");
+
 
     controls.querySelectorAll("[data-action]").forEach(btn=>{
-      btn.onclick=()=>mutateMatch(s=>{
-        const a=btn.dataset.action;
-        const side=a.endsWith("A")?"teamA":"teamB";
-        if(a.startsWith("goal")){
-          s[side].score++;
-          s.activeAlert="GOAL! "+s[side].name;
-          s.history=s.history||[];
-          currentRoot.global.graphics.eventBanner.enabled=true;
+
+      btn.onclick = async () => {
+
+        const action = btn.dataset.action;
+
+        const side = action.endsWith("A")
+          ? "teamA"
+          : "teamB";
+
+        await mutateMatch(s=>{
+
+          if(action.startsWith("goal")){
+
+            s[side].score++;
+
+            s.activeAlert =
+              "GOAL! " + s[side].name;
+
+          }
+
+          if(action.startsWith("yc")){
+            s[side].yellowCards++;
+          }
+
+          if(action.startsWith("rc")){
+            s[side].redCards++;
+          }
+
+          if(action.startsWith("foul")){
+            s[side].fouls++;
+          }
+
+          if(action.startsWith("corner")){
+            s[side].corners++;
+          }
+
+        },action);
+
+        if(action.startsWith("goal")){
+
+          await patch(
+            "global/graphics/eventBanner/enabled",
+            true
+          );
+
         }
-        if(a.startsWith("yc"))s[side].yellowCards++;
-        if(a.startsWith("rc"))s[side].redCards++;
-        if(a.startsWith("foul"))s[side].fouls++;
-        if(a.startsWith("corner"))s[side].corners++;
-      },btn.dataset.action);
+
+      };
+
     });
 
+
   }else{
-    const fields=Object.entries(state).filter(([k,v])=>
-      !["history","activeAlert","showStats"].includes(k) &&
-      (typeof v!=="object" || v===null)
+
+    /* OTHER GAME MODES */
+
+    const fields = Object.entries(state).filter(([k,v])=>
+
+      ![
+        "history",
+        "activeAlert",
+        "showStats"
+      ].includes(k) &&
+
+      (
+        typeof v!=="object" ||
+        v===null
+      )
+
     );
-    controls.innerHTML=fields.map(([k,v])=>
-      `<label>${clean(k,40)}<input data-field="${k}" value="${clean(v,200)}"></label>`
-    ).join("")+`<button class="btn blue" id="generic-save">PUSH UPDATE</button>`;
-    $("generic-save").onclick=()=>mutateMatch(s=>{
+
+
+    controls.innerHTML = fields.map(([k,v])=>`
+
+      <label>
+        ${clean(k,40)}
+        <input
+          data-field="${k}"
+          value="${clean(v,200)}"
+        >
+      </label>
+
+    `).join("") + `
+
+      <button class="btn blue" id="generic-save">
+        PUSH UPDATE
+      </button>
+
+    `;
+
+
+    $("generic-save").onclick = () => mutateMatch(s=>{
+
       controls.querySelectorAll("[data-field]").forEach(input=>{
-        const k=input.dataset.field;
-        s[k]=typeof s[k]==="number"?(Number(input.value)||0):input.value;
+
+        const k = input.dataset.field;
+
+        s[k] =
+          typeof s[k]==="number"
+            ? (Number(input.value)||0)
+            : input.value;
+
       });
+
     },`Updated ${game}`);
+
   }
 
-  $("event-history").innerHTML=(state.history||[]).slice(0,10).map(h=>
-    `<li><span>${clean(h.label,60)}</span><span class="small">${new Date(h.id).toLocaleTimeString()}</span></li>`
-  ).join("");
 
-  const gm=$("graphics-manager");
-  gm.innerHTML="";
+  /* EVENT HISTORY */
+
+  $("event-history").innerHTML =
+    (state.history||[]).slice(0,10).map(h=>`
+
+      <li>
+        <span>${clean(h.label,60)}</span>
+        <span class="small">
+          ${new Date(h.id).toLocaleTimeString()}
+        </span>
+      </li>
+
+    `).join("");
+
+
+  /* GRAPHICS MANAGER */
+
+  const gm = $("graphics-manager");
+
+  gm.innerHTML = "";
+
+
   GRAPHICS.forEach(([id,label])=>{
-    const g=currentRoot.global.graphics[id];
-    const card=document.createElement("div");
-    card.className="graphic";
-    card.innerHTML=`
+
+    const g = currentRoot.global.graphics[id];
+
+    const card = document.createElement("div");
+
+    card.className = "graphic";
+
+    card.innerHTML = `
+
       <strong>${label}</strong>
+
       <div class="row" style="margin:10px 0">
-        <button class="btn green" data-on>ON</button>
-        <button class="btn red" data-off>OFF</button>
-        <span class="small">${g.enabled?"ENABLED":"DISABLED"}</span>
+
+        <button class="btn green" data-on>
+          ON
+        </button>
+
+        <button class="btn red" data-off>
+          OFF
+        </button>
+
+        <span class="small">
+          ${g.enabled?"ENABLED":"DISABLED"}
+        </span>
+
       </div>
-      <label>Opacity: ${g.opacity}%<input type="range" min="0" max="100" value="${g.opacity}" data-opacity></label>
+
+
+      <label>
+        Opacity: ${g.opacity}%
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value="${g.opacity}"
+          data-opacity
+        >
+      </label>
+
+
       <div class="row">
-        <input type="color" value="${g.bgColor}" data-bg>
-        <input type="color" value="${g.textColor}" data-fg>
-        <label class="inline"><input type="checkbox" data-transparent ${g.transparentBg?"checked":""}> Transparent</label>
+
+        <input
+          type="color"
+          value="${g.bgColor}"
+          data-bg
+        >
+
+        <input
+          type="color"
+          value="${g.textColor}"
+          data-fg
+        >
+
+        <label class="inline">
+          <input
+            type="checkbox"
+            data-transparent
+            ${g.transparentBg?"checked":""}
+          >
+          Transparent
+        </label>
+
       </div>
+
+
       <div class="row">
-        <label>Scale<input type="number" step=".05" min=".5" max="2" value="${g.scale}" data-scale></label>
-        <label>X<input type="number" value="${g.x}" data-x></label>
-        <label>Y<input type="number" value="${g.y}" data-y></label>
-      </div>`;
-    card.querySelector("[data-on]").onclick=()=>patch(`global/graphics/${id}/enabled`,true);
-    card.querySelector("[data-off]").onclick=()=>patch(`global/graphics/${id}/enabled`,false);
-    card.querySelector("[data-opacity]").onchange=e=>patch(`global/graphics/${id}/opacity`,num(e.target.value,0,100,95));
-    card.querySelector("[data-bg]").onchange=e=>patch(`global/graphics/${id}/bgColor`,e.target.value);
-    card.querySelector("[data-fg]").onchange=e=>patch(`global/graphics/${id}/textColor`,e.target.value);
-    card.querySelector("[data-transparent]").onchange=e=>patch(`global/graphics/${id}/transparentBg`,e.target.checked);
-    card.querySelector("[data-scale]").onchange=e=>patch(`global/graphics/${id}/scale`,num(e.target.value,.5,2,1));
-    card.querySelector("[data-x]").onchange=e=>patch(`global/graphics/${id}/x`,num(e.target.value,-960,960));
-    card.querySelector("[data-y]").onchange=e=>patch(`global/graphics/${id}/y`,num(e.target.value,-540,540));
+
+        <label>
+          Scale
+          <input
+            type="number"
+            step=".05"
+            min=".5"
+            max="2"
+            value="${g.scale}"
+            data-scale
+          >
+        </label>
+
+        <label>
+          X
+          <input
+            type="number"
+            value="${g.x}"
+            data-x
+          >
+        </label>
+
+        <label>
+          Y
+          <input
+            type="number"
+            value="${g.y}"
+            data-y
+          >
+        </label>
+
+      </div>
+
+    `;
+
+
+    card.querySelector("[data-on]").onclick = () =>
+      patch(`global/graphics/${id}/enabled`,true);
+
+    card.querySelector("[data-off]").onclick = () =>
+      patch(`global/graphics/${id}/enabled`,false);
+
+    card.querySelector("[data-opacity]").onchange = e =>
+      patch(
+        `global/graphics/${id}/opacity`,
+        num(e.target.value,0,100,95)
+      );
+
+    card.querySelector("[data-bg]").onchange = e =>
+      patch(
+        `global/graphics/${id}/bgColor`,
+        e.target.value
+      );
+
+    card.querySelector("[data-fg]").onchange = e =>
+      patch(
+        `global/graphics/${id}/textColor`,
+        e.target.value
+      );
+
+    card.querySelector("[data-transparent]").onchange = e =>
+      patch(
+        `global/graphics/${id}/transparentBg`,
+        e.target.checked
+      );
+
+    card.querySelector("[data-scale]").onchange = e =>
+      patch(
+        `global/graphics/${id}/scale`,
+        num(e.target.value,.5,2,1)
+      );
+
+    card.querySelector("[data-x]").onchange = e =>
+      patch(
+        `global/graphics/${id}/x`,
+        num(e.target.value,-960,960)
+      );
+
+    card.querySelector("[data-y]").onchange = e =>
+      patch(
+        `global/graphics/${id}/y`,
+        num(e.target.value,-540,540)
+      );
+
+
     gm.appendChild(card);
+
   });
 
-  const {branding,commentators,ads}=currentRoot.global;
-  $("comm1-input").value=commentators.comm1||"";
-  $("comm2-input").value=commentators.comm2||"";
-  $("brand-name-input").value=branding.brandName||"";
-  $("brand-sb-check").checked=!!branding.showBrandOnScoreboard;
-  $("brand-yt-check").checked=!!branding.showYoutubeIcon;
-  $("sponsor-name-input").value=ads.sponsorName||"";
-  $("sponsor-active-check").checked=!!ads.sponsorActive;
-  $("lower-third-input").value=ads.lowerThirdText||"";
-  $("lower-third-check").checked=!!ads.lowerThirdActive;
-  $("ticker-input").value=ads.tickerText||"";
-  $("ticker-check").checked=!!ads.tickerActive;
-  $("custom-msg-input").value=ads.customMessage||"";
-  $("custom-msg-check").checked=!!ads.customActive;
-  $("next-match-input").value=ads.nextMatchText||"";
-  $("next-match-check").checked=!!ads.nextMatchActive;
 
-  $("master-toggle").textContent=`MASTER GRAPHICS: ${currentRoot.masterGraphicsOn?"ON":"OFF"}`;
-  $("master-toggle").className="btn "+(currentRoot.masterGraphicsOn?"green":"red");
+  /* BRANDING AND ADS */
 
-  const profiles=currentRoot.matches[game].profiles||{};
-  $("profile-list").innerHTML="";
+  const {branding,commentators,ads} = currentRoot.global;
+
+
+  $("comm1-input").value = commentators.comm1||"";
+  $("comm2-input").value = commentators.comm2||"";
+
+  $("brand-name-input").value = branding.brandName||"";
+
+  $("brand-sb-check").checked =
+    !!branding.showBrandOnScoreboard;
+
+  $("brand-yt-check").checked =
+    !!branding.showYoutubeIcon;
+
+
+  $("sponsor-name-input").value =
+    ads.sponsorName||"";
+
+  $("sponsor-active-check").checked =
+    !!ads.sponsorActive;
+
+  $("lower-third-input").value =
+    ads.lowerThirdText||"";
+
+  $("lower-third-check").checked =
+    !!ads.lowerThirdActive;
+
+  $("ticker-input").value =
+    ads.tickerText||"";
+
+  $("ticker-check").checked =
+    !!ads.tickerActive;
+
+  $("custom-msg-input").value =
+    ads.customMessage||"";
+
+  $("custom-msg-check").checked =
+    !!ads.customActive;
+
+  $("next-match-input").value =
+    ads.nextMatchText||"";
+
+  $("next-match-check").checked =
+    !!ads.nextMatchActive;
+
+
+  /* MASTER GRAPHICS */
+
+  $("master-toggle").textContent =
+    `MASTER GRAPHICS: ${
+      currentRoot.masterGraphicsOn?"ON":"OFF"
+    }`;
+
+  $("master-toggle").className =
+    "btn " +
+    (
+      currentRoot.masterGraphicsOn
+        ? "green"
+        : "red"
+    );
+
+
+  /* PROFILES */
+
+  const profiles =
+    currentRoot.matches[game].profiles||{};
+
+  $("profile-list").innerHTML = "";
+
+
   Object.entries(profiles).forEach(([id,p])=>{
-    const li=document.createElement("li");
-    const name=document.createElement("span");
-    name.textContent=p.name||"Profile";
-    const load=document.createElement("button");
-    load.className="btn blue";load.textContent="LOAD";
-    load.onclick=()=>loadProfile(game,p);
+
+    const li = document.createElement("li");
+
+    const name = document.createElement("span");
+
+    name.textContent = p.name||"Profile";
+
+    const load = document.createElement("button");
+
+    load.className = "btn blue";
+    load.textContent = "LOAD";
+
+    load.onclick = () => loadProfile(game,p);
+
     li.append(name,load);
+
     $("profile-list").appendChild(li);
+
   });
 
-  rendering=false;
+
+  rendering = false;
+
 }
+
+
+/* PROFILE LOAD */
 
 async function loadProfile(game,p){
-  const values={
+
+  const values = {
+
     [`matches/${game}/state`]:p.state,
+
     "global/graphics":p.graphics,
+
     "global/ads":p.ads,
+
     "global/commentators":p.commentators
+
   };
-  Object.keys(values).forEach(k=>{if(values[k]===undefined)delete values[k];});
+
+  Object.keys(values).forEach(k=>{
+
+    if(values[k]===undefined){
+      delete values[k];
+    }
+
+  });
+
   await patchMany(values);
+
 }
 
-$("master-toggle").onclick=()=>patch("masterGraphicsOn",!currentRoot.masterGraphicsOn);
 
-$("btn-undo").onclick=async()=>{
-  const game=currentRoot.activeGame;
-  const state=currentRoot.matches[game].state;
-  const last=state.history?.[0];
-  if(!last?.snapshot)return alert("No event to undo.");
-  const restored=structuredClone(last.snapshot);
-  restored.history=(state.history||[]).slice(1);
-  await patch(`matches/${game}/state`,restored);
+/* MAIN BUTTONS */
+
+$("master-toggle").onclick = () => {
+
+  patch(
+    "masterGraphicsOn",
+    !currentRoot.masterGraphicsOn
+  );
+
 };
 
-$("save-comm-btn").onclick=()=>patch("global/commentators",{
-  comm1:clean($("comm1-input").value,40)||"Commentator 1",
-  comm2:clean($("comm2-input").value,40)||"Commentator 2"
-});
 
-$("corner-logo-file").onchange=async e=>{
-  try{pendingCorner=await fileData(e.target);}
-  catch(err){alert(err.message);}
-};
-$("sponsor-img-file").onchange=async e=>{
-  try{pendingSponsor=await fileData(e.target);}
-  catch(err){alert(err.message);}
+$("btn-undo").onclick = async () => {
+
+  const game = currentRoot.activeGame;
+
+  const state = currentRoot.matches[game].state;
+
+  const last = state.history?.[0];
+
+  if(!last?.snapshot){
+    return alert("No event to undo.");
+  }
+
+  const restored = structuredClone(last.snapshot);
+
+  restored.history =
+    (state.history||[]).slice(1);
+
+  await patch(
+    `matches/${game}/state`,
+    restored
+  );
+
 };
 
-$("save-brand-btn").onclick=async()=>{
-  const b=currentRoot.global.branding;
+
+/* COMMENTATORS */
+
+$("save-comm-btn").onclick = () => {
+
+  patch("global/commentators",{
+
+    comm1:
+      clean($("comm1-input").value,40) ||
+      "Commentator 1",
+
+    comm2:
+      clean($("comm2-input").value,40) ||
+      "Commentator 2"
+
+  });
+
+};
+
+
+/* IMAGE UPLOADS */
+
+$("corner-logo-file").onchange = async e => {
+
+  try{
+
+    pendingCorner = await fileData(e.target);
+
+  }catch(err){
+
+    alert(err.message);
+
+  }
+
+};
+
+
+$("sponsor-img-file").onchange = async e => {
+
+  try{
+
+    pendingSponsor = await fileData(e.target);
+
+  }catch(err){
+
+    alert(err.message);
+
+  }
+
+};
+
+
+/* BRANDING SAVE */
+
+$("save-brand-btn").onclick = async () => {
+
+  const b = currentRoot.global.branding;
+
   await patch("global/branding",{
+
     ...b,
-    brandName:clean($("brand-name-input").value,40)||"VSD ENTERTAINMENTS",
-    showBrandOnScoreboard:$("brand-sb-check").checked,
-    showYoutubeIcon:$("brand-yt-check").checked,
-    cornerLogoDataUrl:pendingCorner??b.cornerLogoDataUrl??""
+
+    brandName:
+      clean($("brand-name-input").value,40) ||
+      "VSD ENTERTAINMENTS",
+
+    showBrandOnScoreboard:
+      $("brand-sb-check").checked,
+
+    showYoutubeIcon:
+      $("brand-yt-check").checked,
+
+    cornerLogoDataUrl:
+      pendingCorner ??
+      b.cornerLogoDataUrl ??
+      ""
+
   });
-  pendingCorner=null;
+
+  pendingCorner = null;
+
 };
 
-$("save-ads-btn").onclick=async()=>{
-  const a=currentRoot.global.ads;
+
+/* ADS SAVE */
+
+$("save-ads-btn").onclick = async () => {
+
+  const a = currentRoot.global.ads;
+
   await patch("global/ads",{
+
     ...a,
-    sponsorName:clean($("sponsor-name-input").value,60),
-    sponsorImageDataUrl:pendingSponsor??a.sponsorImageDataUrl??"",
-    sponsorActive:$("sponsor-active-check").checked,
-    lowerThirdText:clean($("lower-third-input").value,140),
-    lowerThirdActive:$("lower-third-check").checked,
-    tickerText:clean($("ticker-input").value,240),
-    tickerActive:$("ticker-check").checked,
-    customMessage:clean($("custom-msg-input").value,240),
-    customActive:$("custom-msg-check").checked,
-    nextMatchText:clean($("next-match-input").value,140),
-    nextMatchActive:$("next-match-check").checked
+
+    sponsorName:
+      clean($("sponsor-name-input").value,60),
+
+    sponsorImageDataUrl:
+      pendingSponsor ??
+      a.sponsorImageDataUrl ??
+      "",
+
+    sponsorActive:
+      $("sponsor-active-check").checked,
+
+    lowerThirdText:
+      clean($("lower-third-input").value,140),
+
+    lowerThirdActive:
+      $("lower-third-check").checked,
+
+    tickerText:
+      clean($("ticker-input").value,240),
+
+    tickerActive:
+      $("ticker-check").checked,
+
+    customMessage:
+      clean($("custom-msg-input").value,240),
+
+    customActive:
+      $("custom-msg-check").checked,
+
+    nextMatchText:
+      clean($("next-match-input").value,140),
+
+    nextMatchActive:
+      $("next-match-check").checked
+
   });
-  pendingSponsor=null;
+
+  pendingSponsor = null;
+
 };
 
-$("save-profile-btn").onclick=async()=>{
-  const game=currentRoot.activeGame;
-  const name=clean($("profile-name-input").value,40).trim();
-  if(!name)return alert("Enter profile name.");
-  const id="prof_"+Date.now();
-  await patch(`matches/${game}/profiles/${id}`,{
-    id,name,savedAt:new Date().toISOString(),
-    state:currentRoot.matches[game].state,
-    graphics:currentRoot.global.graphics,
-    ads:currentRoot.global.ads,
-    commentators:currentRoot.global.commentators
-  });
-  $("profile-name-input").value="";
+
+/* PROFILE SAVE */
+
+$("save-profile-btn").onclick = async () => {
+
+  const game = currentRoot.activeGame;
+
+  const name = clean(
+    $("profile-name-input").value,
+    40
+  ).trim();
+
+  if(!name){
+    return alert("Enter profile name.");
+  }
+
+  const id = "prof_" + Date.now();
+
+  await patch(
+    `matches/${game}/profiles/${id}`,
+    {
+
+      id,
+      name,
+
+      savedAt:new Date().toISOString(),
+
+      state:currentRoot.matches[game].state,
+
+      graphics:currentRoot.global.graphics,
+
+      ads:currentRoot.global.ads,
+
+      commentators:currentRoot.global.commentators
+
+    }
+  );
+
+  $("profile-name-input").value = "";
+
 };
+
+
+/* CLOCK DISPLAY */
 
 function updateClockDisplay(){
-  const s=currentRoot.matches?.football?.state;
-  const el=$("clock-display");
-  if(el && s)el.textContent=clockText(clockValue(s));
+
+  const s = currentRoot.matches?.football?.state;
+
+  const el = $("clock-display");
+
+  if(el && s){
+    el.textContent = clockText(clockValue(s));
+  }
+
 }
+
 setInterval(updateClockDisplay,250);
+
+
+/* INITIAL LOCAL CACHE */
 
 render(cacheRead());
 
-try{
-  db=getBroadcastDatabase();
-  onValue(ref(db,".info/connected"),s=>{
-    connected=!!s.val();status();
-  });
-  onValue(ref(db,BROADCAST_ROOT_PATH),snapshot=>{
-    if(!snapshot.exists()){
-      set(ref(db,BROADCAST_ROOT_PATH),cacheRead());
-      return;
-    }
-    const incoming=mergeDeep(initialState(),snapshot.val());
-    currentRoot=incoming;
-    cacheWrite(incoming);
-    render(incoming);
-  },error=>{
+
+/* FIREBASE DATABASE CONNECTION
+   Starts only after authorised login.
+*/
+
+function startDatabase(){
+
+  if(databaseStarted)return;
+
+  databaseStarted = true;
+
+  try{
+
+    db = getBroadcastDatabase();
+
+
+    onValue(
+      ref(db,".info/connected"),
+      s=>{
+
+        connected = !!s.val();
+        status();
+
+      }
+    );
+
+
+    onValue(
+      ref(db,BROADCAST_ROOT_PATH),
+
+      snapshot=>{
+
+        if(!snapshot.exists()){
+
+          set(
+            ref(db,BROADCAST_ROOT_PATH),
+            cacheRead()
+          ).catch(error=>{
+            console.error(error);
+          });
+
+          return;
+
+        }
+
+
+        const incoming = mergeDeep(
+          initialState(),
+          snapshot.val()
+        );
+
+        currentRoot = incoming;
+
+        cacheWrite(incoming);
+
+        render(incoming);
+
+      },
+
+      error=>{
+
+        console.error(error);
+
+        connected = false;
+
+        status();
+
+      }
+
+    );
+
+  }catch(error){
+
     console.error(error);
-    connected=false;status();
-  });
-}catch(error){
-  console.error(error);
-  connected=false;status();
+
+    databaseStarted = false;
+
+    connected = false;
+
+    status();
+
+    alert(
+      "Firebase connection failed: " +
+      error.message
+    );
+
+  }
+
 }
+
+
+/* AUTH SESSION CHECK */
+
+onAuthStateChanged(auth,async user=>{
+
+  authReady = true;
+
+  if(!user){
+
+    connected = false;
+
+    document.body.classList.add("auth-locked");
+
+    $("login-error").textContent = "";
+
+    status();
+
+    return;
+
+  }
+
+
+  /* AUTHORISED EMAIL CHECK */
+
+  if(
+    !user.email ||
+    user.email.toLowerCase() !== ALLOWED_EMAIL
+  ){
+
+    await signOut(auth);
+
+    $("login-error").textContent =
+      "Access denied. This account is not authorised.";
+
+    return;
+
+  }
+
+
+  /* LOGIN SUCCESS */
+
+  document.body.classList.remove("auth-locked");
+
+  $("login-error").textContent = "";
+
+  startDatabase();
+
+});
+
 </script>
+
 </body>
 </html>
